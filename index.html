@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>岭南园林植物调研小助手 · 离线单文件版</title>
+<style>
+/* ============ 岭南绿主题变量 ============ */
+:root{
+  --primary:#2E7D5B;
+  --primary-deep:#1B5E43;
+  --primary-soft:#E7F3EC;
+  --accent:#E8734A;
+  --accent-soft:#FDEBE3;
+  --gold:#D8A33F;
+  --gold-soft:#FCF3DF;
+  --danger:#C4453C;
+  --danger-soft:#FDECEA;
+  --bg:#F4F7F3;
+  --surface:#FFFFFF;
+  --ink:#203027;
+  --ink-2:#5B6B60;
+  --ink-3:#96A39A;
+  --line:#E6EBE4;
+  --shadow:0 6px 20px rgba(31,84,58,.08);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.6;padding-bottom:76px;-webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--primary)}
+
+/* ============ 顶部标题 ============ */
+.app-header{
+  background:linear-gradient(135deg,#2E7D5B 0%,#1F6248 58%,#164E39 100%);
+  color:#fff;padding:22px 18px 26px;position:relative;overflow:hidden;
+}
+.app-header::after{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
+.app-header::before{content:"";position:absolute;right:70px;bottom:-90px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.05)}
+.app-header h1{font-size:21px;font-weight:700;letter-spacing:1px;position:relative;z-index:1}
+.app-header p{font-size:12px;opacity:.88;margin-top:5px;position:relative;z-index:1}
+.app-header .offline-badge{display:inline-block;margin-top:12px;font-size:11px;padding:4px 12px;border:1px solid rgba(255,255,255,.45);border-radius:20px;position:relative;z-index:1}
+
+/* ============ 底部导航 ============ */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);
+  border-top:1px solid var(--line);display:flex;box-shadow:0 -4px 18px rgba(31,84,58,.08);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tab{flex:1;text-align:center;padding:9px 0 7px;color:var(--ink-3);cursor:pointer;user-select:none;transition:color .15s}
+.tab .tab-ic{font-size:21px;line-height:1.1;display:block}
+.tab .tab-tx{font-size:11px;margin-top:2px;display:block}
+.tab.active{color:var(--primary);font-weight:700}
+
+/* ============ 视图容器 ============ */
+.view{display:none;max-width:1080px;margin:0 auto;padding:16px 14px 30px}
+.view.active{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.card-title{font-size:16px;font-weight:700;display:flex;align-items:center;line-height:1.3}
+.card-title::before{content:"";width:4px;height:17px;border-radius:4px;background:var(--primary);margin-right:9px;flex-shrink:0}
+.card-title .en{font-size:10px;font-weight:500;color:var(--ink-3);margin-left:8px;letter-spacing:.5px}
+.card-sub{font-size:12px;color:var(--ink-3)}
+
+/* ============ 表单 ============ */
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 16px}
+.form-item{display:flex;flex-direction:column;gap:5px}
+.form-item.full{grid-column:1/-1}
+.form-item label{font-size:12px;color:var(--ink-2);font-weight:600}
+.form-item label .req{color:var(--accent)}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:#FBFDFB;outline:none;transition:border-color .15s,background .15s;font-size:14px;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#fff}
+textarea{resize:vertical;min-height:64px;line-height:1.6}
+.input-hint{font-size:11px;color:var(--ink-3)}
+.habitat-other{display:none;margin-top:6px}
+.habitat-other.show{display:block}
+.photo-meta{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.photo-meta label{font-size:12px;color:var(--ink-2);font-weight:600;white-space:nowrap}
+.photo-meta select{width:auto;min-width:130px}
+
+/* ============ 按钮 ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:42px;padding:0 18px;border:none;border-radius:11px;cursor:pointer;
+  font-size:14px;font-weight:600;transition:transform .1s,opacity .15s;white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-deep)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-ghost{background:var(--primary-soft);color:var(--primary)}
+.btn-plain{background:#F1F4F0;color:var(--ink-2)}
+.btn-danger{background:var(--danger-soft);color:var(--danger)}
+.btn-sm{min-height:32px;padding:0 12px;font-size:12px;border-radius:9px}
+.btn-block{width:100%}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn-row .btn{flex:1;min-width:120px}
+
+/* ============ 标签 chip ============ */
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;line-height:1.5;white-space:nowrap}
+.chip-green{background:var(--primary-soft);color:var(--primary)}
+.chip-orange{background:var(--accent-soft);color:var(--accent)}
+.chip-gold{background:var(--gold-soft);color:#9C751B}
+.chip-red{background:var(--danger-soft);color:var(--danger)}
+.chip-gray{background:#F0F2EF;color:var(--ink-2)}
+
+/* ============ 统计卡片 ============ */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;box-shadow:var(--shadow)}
+.stat-num{font-size:28px;font-weight:700;color:var(--primary);line-height:1.1}
+.stat-num.accent{color:var(--accent)}
+.stat-num.gold{color:var(--gold)}
+.stat-num.danger{color:var(--danger)}
+.stat-label{font-size:12px;color:var(--ink-3);margin-top:6px}
+
+/* ============ 条形图 ============ */
+.chart-row{display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:13px}
+.chart-label{width:76px;flex-shrink:0;color:var(--ink-2);text-align:right;font-size:12px}
+.chart-track{flex:1;height:16px;background:#EEF2ED;border-radius:9px;overflow:hidden}
+.chart-fill{height:100%;border-radius:9px;background:linear-gradient(90deg,#5BA87E,#2E7D5B);min-width:2px;transition:width .4s}
+.chart-fill.orange{background:linear-gradient(90deg,#F2A184,#E8734A)}
+.chart-fill.gold{background:linear-gradient(90deg,#ECCB7E,#D8A33F)}
+.chart-fill.red{background:linear-gradient(90deg,#E48A82,#C4453C)}
+.chart-val{width:34px;flex-shrink:0;text-align:right;color:var(--ink-2);font-weight:600}
+.chart-cols{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.chart-block h4{font-size:13px;color:var(--primary-deep);margin-bottom:12px;padding-left:8px;border-left:3px solid var(--primary)}
+
+/* ============ 图鉴卡片网格 ============ */
+.atlas-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.search-box{flex:1;min-width:200px;display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:0 12px}
+.search-box input{border:none;background:transparent;padding:11px 8px;flex:1}
+.filter-select{max-width:170px}
+.atlas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+.plant-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;overflow:hidden;cursor:pointer;transition:transform .12s,box-shadow .12s;box-shadow:var(--shadow)}
+.plant-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(31,84,58,.14)}
+.plant-cover{height:104px;display:flex;align-items:center;justify-content:center;position:relative}
+.plant-emoji{font-size:48px;line-height:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.12))}
+.plant-native{position:absolute;top:8px;right:8px;font-size:10px;padding:2px 8px;border-radius:12px;background:rgba(255,255,255,.9)}
+.plant-body{padding:12px}
+.plant-cn{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plant-lat{font-size:11px;color:var(--ink-3);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.plant-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+
+/* ============ 拉丁学名检索 ============ */
+.atlas-switch{display:flex;gap:8px;margin-bottom:14px;background:var(--primary-soft);padding:5px;border-radius:13px}
+.atlas-switch-btn{flex:1;border:none;background:transparent;color:var(--primary-deep);font-size:14px;font-weight:600;padding:10px 8px;border-radius:10px;cursor:pointer;transition:background .15s,color .15s}
+.atlas-switch-btn.active{background:var(--surface);color:var(--primary);box-shadow:var(--shadow)}
+.atl-panel{display:none}
+.atl-panel.active{display:block}
+.notice-latin{margin-top:0;background:var(--primary-soft);color:var(--primary-deep);border-left:3px solid var(--primary)}
+.notice-latin b{color:var(--primary-deep)}
+.latin-search{min-width:0;margin-top:14px;margin-bottom:12px;border-color:var(--primary)}
+.latin-quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
+.latin-quick-label{font-size:12px;color:var(--ink-3)}
+.latin-quick-chip{border:1px solid var(--primary);color:var(--primary);background:var(--surface);border-radius:14px;padding:4px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.latin-quick-chip:hover{background:var(--primary);color:#fff}
+.latin-results{display:flex;flex-direction:column;gap:10px}
+.latin-item{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:12px;padding:13px 15px;cursor:pointer;transition:box-shadow .12s,transform .12s;box-shadow:var(--shadow)}
+.latin-item:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(31,84,58,.14)}
+.latin-item-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.latin-cn{font-size:16px;font-weight:700;color:var(--ink)}
+.latin-sci{font-size:14px;color:var(--primary-deep);margin-top:3px}
+.latin-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.latin-feature{font-size:12px;color:var(--ink-2);line-height:1.6;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.latin-act{font-size:12px;color:var(--primary);font-weight:600;text-align:right;margin-top:8px}
+
+/* ============ 样方网格 ============ */
+.plot-grid-wrap{overflow-x:auto;padding:4px 0}
+.plot-grid{display:grid;grid-template-columns:repeat(12,minmax(34px,1fr));gap:4px;min-width:560px}
+.plot-cell{aspect-ratio:1;border:1px solid var(--line);border-radius:6px;background:#F7FAF6;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:background .12s,transform .1s;position:relative;user-select:none}
+.plot-cell:hover{background:var(--primary-soft);transform:scale(1.06)}
+.plot-cell.marked{background:var(--primary);border-color:var(--primary-deep)}
+.plot-cell.marked.native{background:var(--primary)}
+.plot-cell.marked.exotic{background:var(--accent)}
+.plot-cell.marked.invasive{background:var(--danger)}
+.plot-cell.selected{outline:3px solid var(--gold);outline-offset:1px}
+.plot-cell .cell-code{position:absolute;bottom:1px;right:2px;font-size:8px;color:#fff;font-weight:700}
+.grid-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--ink-2)}
+.grid-legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+.dot.native{background:var(--primary)}
+.dot.exotic{background:var(--accent)}
+.dot.invasive{background:var(--danger)}
+
+/* ============ 列表项 ============ */
+.list-item{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:11px}
+.list-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.list-title{font-size:15px;font-weight:700}
+.list-title .idx{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--primary-soft);color:var(--primary);align-items:center;justify-content:center;font-size:12px;margin-right:8px}
+.list-meta{font-size:12px;color:var(--ink-3);margin-top:3px}
+.list-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.list-actions{display:flex;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.list-actions .btn{flex:1}
+.photo-thumb{width:52px;height:52px;border-radius:9px;object-fit:cover;border:1px solid var(--line);margin-top:10px;cursor:pointer}
+.empty{text-align:center;padding:44px 16px;color:var(--ink-3)}
+.empty .empty-ic{font-size:46px;opacity:.75}
+.empty .empty-tx{margin-top:10px;font-size:14px}
+
+/* ============ 模态框 ============ */
+.modal-mask{position:fixed;inset:0;background:rgba(20,35,27,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-mask.show{display:flex}
+.modal{background:var(--surface);border-radius:18px;width:100%;max-width:520px;max-height:86vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:2}
+.modal-hd h3{font-size:17px}
+.modal-close{cursor:pointer;font-size:24px;color:var(--ink-3);line-height:1}
+.modal-body{padding:20px}
+.modal-foot{padding:0 20px 20px;display:flex;gap:10px}
+.modal-foot .btn{flex:1}
+.detail-cover{border-radius:14px;padding:24px;text-align:center;margin-bottom:18px}
+.detail-emoji{font-size:64px;line-height:1}
+.detail-cn{font-size:24px;font-weight:700;margin-top:12px}
+.detail-lat{font-size:13px;color:var(--ink-3);font-style:italic;margin-top:4px}
+.detail-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.kv-row{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.kv-row:last-child{border-bottom:none}
+.kv-k{width:74px;flex-shrink:0;color:var(--ink-3)}
+.kv-v{flex:1;color:var(--ink-2);line-height:1.65}
+
+/* ============ Toast ============ */
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(12px);background:rgba(28,45,35,.94);color:#fff;padding:11px 20px;border-radius:24px;font-size:13px;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:86%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ 说明文本 ============ */
+.guide-list{list-style:none}
+.guide-list li{position:relative;padding:8px 0 8px 26px;font-size:13px;color:var(--ink-2);line-height:1.6;border-bottom:1px dashed var(--line)}
+.guide-list li:last-child{border-bottom:none}
+.guide-list li::before{content:attr(data-i);position:absolute;left:0;top:8px;width:19px;height:19px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.notice{background:var(--gold-soft);color:#8A6A1E;border-radius:10px;padding:11px 14px;font-size:12px;line-height:1.6;margin-top:12px}
+.divider{height:1px;background:var(--line);margin:16px 0}
+.badge-inline{display:inline-block;background:var(--primary);color:#fff;font-size:10px;padding:2px 9px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.footer-note{text-align:center;font-size:11px;color:var(--ink-3);line-height:1.8;padding:8px 0}
+
+/* ============ 响应式 ============ */
+@media(max-width:640px){
+  .form-grid{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .chart-cols{grid-template-columns:1fr}
+  .atlas-grid{grid-template-columns:repeat(2,1fr)}
+  .atlas-switch-btn{font-size:12px;padding:9px 4px}
+  .app-header h1{font-size:19px}
+  .card{padding:15px}
+  .btn{min-height:40px}
+}
+@media(min-width:900px){
+  .view{padding:22px 16px 40px}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>岭南园林植物调研小助手</h1>
+  <p>风景园林课程调研工具 · 面向本科生实地植物调研与名录整理</p>
+  <span class="offline-badge">◆ 离线单文件版 · 数据仅存本机</span>
+</header>
+
+<nav class="tabbar" id="tabbar">
+  <div class="tab active" data-view="survey"><span class="tab-ic">📋</span><span class="tab-tx">调研</span></div>
+  <div class="tab" data-view="atlas"><span class="tab-ic">🌿</span><span class="tab-tx">图鉴</span></div>
+  <div class="tab" data-view="records"><span class="tab-ic">📒</span><span class="tab-tx">名录</span></div>
+  <div class="tab" data-view="mine"><span class="tab-ic">📊</span><span class="tab-tx">我的</span></div>
+</nav>
+
+<main>
+  <!-- ============ 调研视图 ============ -->
+  <section class="view active" id="view-survey">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">一、调研基本信息<span class="en">SITE INFO</span></div><span class="card-sub" id="siteSavedTip">自动保存</span></div>
+      <div class="form-grid">
+        <div class="form-item"><label>调研地块名称</label><input type="text" id="site-name" placeholder="如：惠州西湖某绿地"></div>
+        <div class="form-item"><label>地点描述</label><input type="text" id="site-location" placeholder="如：惠州西湖孤山岛东侧"></div>
+        <div class="form-item"><label>纬度（°N）</label><input type="text" id="site-lat" placeholder="如：23.1105" inputmode="decimal"></div>
+        <div class="form-item"><label>经度（°E）</label><input type="text" id="site-lng" placeholder="如：114.4012" inputmode="decimal"></div>
+        <div class="form-item"><label>调研日期</label><input type="date" id="site-date"></div>
+        <div class="form-item"><label>调研人 / 小组</label><input type="text" id="site-surveyor" placeholder="姓名或小组"></div>
+        <div class="form-item"><label>调查区编号</label><input type="text" id="site-plot" placeholder="如：A-01"></div>
+        <div class="form-item"><label>生境类型</label>
+          <select id="site-habitat">
+            <option>疏林草地</option><option>滨水绿地</option><option>道路绿化</option>
+            <option>公园绿地</option><option>居住区绿地</option><option>校园绿地</option><option>屋顶花园</option><option>其他</option>
+          </select>
+          <input type="text" id="site-habitatOther" class="habitat-other" placeholder="选择“其他”后在此填写具体生境类型">
+        </div>
+        <div class="form-item"><label>光照条件</label><select id="site-light"><option>全日照</option><option>半日照</option><option>荫蔽</option></select></div>
+        <div class="form-item"><label>土壤湿度</label><select id="site-soil"><option>干燥</option><option>适中</option><option>潮湿</option><option>积水</option></select></div>
+        <div class="form-item full"><label>人为干扰程度</label>
+          <select id="site-disturbance"><option>无明显干扰</option><option>轻度干扰</option><option>中度干扰</option><option>重度干扰</option></select>
+        </div>
+      </div>
+      <div class="notice">离线环境不使用浏览器定位。请手动填写地块经纬度；样方打点的坐标也可在下方手动录入。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">二、样方打点<span class="en">PLOT MAPPING</span></div><span class="card-sub">点击网格打点</span></div>
+      <p class="input-hint" style="margin-bottom:12px">在示意地块网格中点击任意格子放置样方点；已打点的格子再次点击可编辑。绿色=乡土、橙色=外来、红色=入侵。</p>
+      <div class="plot-grid-wrap"><div class="plot-grid" id="plotGrid"></div></div>
+      <div class="grid-legend">
+        <span><i class="dot native"></i>乡土种样方</span>
+        <span><i class="dot exotic"></i>外来种样方</span>
+        <span><i class="dot invasive"></i>入侵种样方</span>
+        <span style="color:var(--ink-3)">网格为示意，坐标为手动录入的经纬度</span>
+      </div>
+      <div class="divider"></div>
+      <div class="form-grid">
+        <div class="form-item"><label>网格位置</label><input type="text" id="plot-gridpos" readonly placeholder="请先在上方网格点击选点"></div>
+        <div class="form-item"><label>样方编号 <span class="req">*</span></label><input type="text" id="plot-code" placeholder="如：A-01"></div>
+        <div class="form-item"><label>纬度（°N）</label><input type="text" id="plot-lat" placeholder="如：23.1105" inputmode="decimal"></div>
+        <div class="form-item"><label>经度（°E）</label><input type="text" id="plot-lng" placeholder="如：114.4012" inputmode="decimal"></div>
+        <div class="form-item full"><label>关联植物（可选，来自图鉴库）</label>
+          <select id="plot-plant"><option value="">— 不关联 / 手动填写 —</option></select>
+        </div>
+        <div class="form-item full"><label>植物名称（未关联图鉴时手填）</label><input type="text" id="plot-plantname" placeholder="如：木棉花"></div>
+        <div class="form-item full"><label>备注</label><input type="text" id="plot-note" placeholder="盖度、群落层次、伴生情况等"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="plot-save">保存样方点</button>
+        <button class="btn btn-plain" id="plot-cancel">取消编辑</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">已打点样方<span class="en">PLOTS</span></div><span class="card-sub" id="plotCount">0 个</span></div>
+      <div id="plotList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 图鉴视图 ============ -->
+  <section class="view" id="view-atlas">
+    <div class="atlas-switch" id="atlasSwitch">
+      <button class="atlas-switch-btn active" data-atl="catalog">📖 分类图鉴</button>
+      <button class="atlas-switch-btn" data-atl="latin">🔤 拉丁学名检索</button>
+    </div>
+
+    <!-- 面板一：分类图鉴（原功能，完整保留） -->
+    <div class="atl-panel active" id="atlPanel-catalog">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">岭南常用园林植物快速参考库<span class="en">ATLAS · 94 SPECIES</span></div><span class="card-sub" id="atlasCount">—</span></div>
+        <div class="atlas-tools">
+          <div class="search-box"><span>🔍</span><input type="text" id="atlasSearch" placeholder="输入中文名 / 拉丁名 / 科属 / 特征关键字…"></div>
+          <select class="filter-select" id="atlasCategory"></select>
+        </div>
+        <div class="atlas-grid" id="atlasGrid"></div>
+      </div>
+    </div>
+
+    <!-- 面板二：拉丁学名检索（新增） -->
+    <div class="atl-panel" id="atlPanel-latin">
+      <div class="card">
+        <div class="card-hd"><div class="card-title">拉丁学名检索<span class="en">LATIN NAME LOOKUP</span></div><span class="card-sub" id="latinCount">—</span></div>
+        <div class="notice notice-latin">按拉丁学名精准检索：<b>大小写不敏感</b>，可输入完整学名、<b>属名</b>（如 Delonix）或<b>种加词</b>（如 regia）；也支持输入<b>中文名反查拉丁名</b>（如「凤凰木」）。</div>
+        <div class="search-box latin-search"><span>🔤</span><input type="text" id="latinSearch" placeholder="输入拉丁名 / 属名 / 种加词 / 中文名…" autocomplete="off"></div>
+        <div class="latin-quick"><span class="latin-quick-label">快捷检索：</span>
+          <button type="button" class="latin-quick-chip" data-q="Delonix">Delonix</button>
+          <button type="button" class="latin-quick-chip" data-q="regia">regia</button>
+          <button type="button" class="latin-quick-chip" data-q="Ficus">Ficus</button>
+          <button type="button" class="latin-quick-chip" data-q="凤凰木">凤凰木</button>
+        </div>
+        <div class="latin-results" id="latinResults"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 名录视图 ============ -->
+  <section class="view" id="view-records">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">统计概览<span class="en">OVERVIEW</span></div><span class="card-sub">基于已录入数据</span></div>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="chart-cols" id="chartArea"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">植物名录录入<span class="en">RECORD FORM</span></div>
+        <button class="btn btn-ghost btn-sm" id="fromAtlasBtn">从图鉴选择</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-item"><label>中文名 <span class="req">*</span></label><input type="text" id="rec-cn" placeholder="如：凤凰木"></div>
+        <div class="form-item"><label>拉丁学名</label><input type="text" id="rec-latin" placeholder="如：Delonix regia"></div>
+        <div class="form-item"><label>科属</label><input type="text" id="rec-family" placeholder="如：豆科 Fabaceae"></div>
+        <div class="form-item"><label>生活型</label><select id="rec-form"><option>乔木</option><option>灌木</option><option>地被</option><option>藤本</option><option>水生</option></select></div>
+        <div class="form-item"><label>乡土性</label><select id="rec-native"><option>乡土</option><option>外来</option><option>栽培</option><option>不确定</option></select></div>
+        <div class="form-item"><label>物候（花期/果期）</label><input type="text" id="rec-phenology" placeholder="如：花期5—7月"></div>
+        <div class="form-item"><label>数量（株/丛）</label><input type="number" id="rec-qty" min="1" step="1" value="1"></div>
+        <div class="form-item"><label>群落角色</label><select id="rec-role"><option>优势种</option><option>伴生种</option><option>偶见种</option></select></div>
+        <div class="form-item"><label>种植方式</label><select id="rec-planting"><option>孤植</option><option>丛植</option><option>列植</option><option>片植</option><option>自生</option></select></div>
+        <div class="form-item"><label>株高（m）</label><input type="number" id="rec-height" min="0" step="0.01" inputmode="decimal" placeholder="如：8.5"></div>
+        <div class="form-item"><label>冠幅（m）</label><input type="number" id="rec-crown" min="0" step="0.01" inputmode="decimal" placeholder="如：6.0"></div>
+        <div class="form-item"><label>胸径（cm）</label><input type="number" id="rec-dbh" min="0" step="0.1" inputmode="decimal" placeholder="如：25"></div>
+        <div class="form-item"><label>长势</label><select id="rec-vigour"><option>优</option><option>良</option><option>中</option><option>差</option></select></div>
+        <div class="form-item"><label>是否入侵</label><select id="rec-invasive"><option>否</option><option>是</option><option>疑似</option></select></div>
+        <div class="form-item"><label>发现地点</label><input type="text" id="rec-location" placeholder="如：惠州西湖孤山岛"></div>
+        <div class="form-item full"><label>现场照片（本地图片，自动压缩后存入本机）</label>
+          <div class="photo-meta">
+            <label>照片类型</label>
+            <select id="rec-photoType"><option>全株照</option><option>枝叶照</option><option>花果照</option><option>树皮茎基照</option><option>生境照</option><option>点位照</option></select>
+          </div>
+          <input type="file" id="rec-photo" accept="image/*" style="padding:8px">
+          <div id="photoPreview"></div>
+        </div>
+        <div class="form-item full"><label>备注</label><textarea id="rec-notes" placeholder="群落层次、伴生情况、病虫害等"></textarea></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="rec-save">添加到名录</button>
+        <button class="btn btn-plain" id="rec-cancel">取消编辑</button>
+        <button class="btn btn-plain" id="rec-clear">清空表单</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">调研名录<span class="en">RECORDS</span></div>
+        <span class="card-sub" id="recCount">0 条</span>
+      </div>
+      <div id="recordList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">数据导出<span class="en">EXPORT</span></div></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="exportCsv">⬇ 导出 CSV</button>
+        <button class="btn btn-accent" id="exportGeojson">⬇ 导出 GeoJSON</button>
+        <button class="btn btn-ghost" id="downloadPhotos">📷 下载全部照片</button>
+      </div>
+      <div class="input-hint" style="margin-top:12px">CSV 可直接用 Excel 打开；GeoJSON 含样方点坐标（[经度, 纬度]）与关联植物的完整属性，可导入 QGIS 等 GIS 软件。</div>
+    </div>
+  </section>
+
+  <!-- ============ 我的视图 ============ -->
+  <section class="view" id="view-mine">
+    <div class="card">
+      <div class="card-hd"><div class="card-title">关于本工具<span class="en">ABOUT</span></div></div>
+      <p style="font-size:13px;color:var(--ink-2);line-height:1.8">岭南园林植物调研小助手，面向风景园林课程实地调研的单文件离线工具。全部功能内置于一个 HTML 文件，双击即可在浏览器打开，无需网络、服务器或任何外部库。数据保存在浏览器本地存储（localStorage）中，不会上传。</p>
+      <div class="notice">提示：清除浏览器数据或更换浏览器会导致本地记录丢失，请定期使用「导出 CSV / GeoJSON」备份调研成果。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">数据管理<span class="en">DATA</span></div><span class="card-sub" id="storageInfo">—</span></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="restoreInit">恢复初始示例数据</button>
+        <button class="btn btn-danger" id="clearData">清空全部数据</button>
+      </div>
+      <div class="input-hint" style="margin-top:12px">「恢复初始示例数据」会载入内置的示例名录与示例样方；「清空全部数据」将删除所有本机记录且不可撤销。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">野外拍照规范<span class="en">PHOTO GUIDE</span></div></div>
+      <ul class="guide-list">
+        <li data-i="1">【全株照】退后拉开距离，完整展现树形、分枝与整体长势。</li>
+        <li data-i="2">【枝叶照】特写叶片正反面、叶序与枝条排列方式，便于鉴别种类。</li>
+        <li data-i="3">【花/果照】处于花期或果期时必须拍摄花、果细节特写。</li>
+        <li data-i="4">【树皮/茎基照】乔木拍摄树皮纹理与分枝点；草本/地被拍摄茎基部。</li>
+        <li data-i="5">【生境照】记录周边环境与群落垂直层次（乔木层—灌木层—草本层）。</li>
+        <li data-i="6">【点位照】放置比例尺/卷尺参照物，标注样方编号与朝向。</li>
+        <li data-i="7">【命名建议】照片文件统一按「样方编号_中文名_照片类型.jpg」命名，例如「A-01_凤凰木_全株照.jpg」；同一株多张照片用类型后缀区分（全株照/枝叶照/花果照/树皮茎基照/生境照/点位照），便于归档与作业核对。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">样方调查规范<span class="en">PLOT GUIDE</span></div></div>
+      <ul class="guide-list">
+        <li data-i="1">样方面积：乔木层 10m×10m，灌木层 5m×5m，草本层 1m×1m。</li>
+        <li data-i="2">分层记录：按乔木层/灌木层/草本层分别统计盖度、平均高度、株数。</li>
+        <li data-i="3">优势种判定：盖度或重要值最高为优势种；反复出现但非主导为伴生种。</li>
+        <li data-i="4">学名规范：拉丁学名斜体，属名首字母大写、种加词小写；中文名以《中国植物志》为准。</li>
+        <li data-i="5">入侵物种：留意薇甘菊、飞机草、五爪金龙等，发现应及时记录与上报。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div class="card-title">作业提交内容<span class="en">SUBMISSION</span></div></div>
+      <ul class="guide-list">
+        <li data-i="1">【数据文件】导出 CSV（含基本信息、植物名录、样方点三部分）与 GeoJSON（含样方坐标与植物属性）各一份。</li>
+        <li data-i="2">【照片材料】按「样方编号_中文名_照片类型.jpg」命名的现场照片，涵盖全株、枝叶、花果、树皮茎基、生境、点位六类，可用「下载全部照片」一键导出归档。</li>
+        <li data-i="3">【调查表格】植物名录需填写完整字段：群落角色、种植方式、株高、冠幅、胸径、长势、是否入侵等量化指标。</li>
+        <li data-i="4">【分析说明】附调查区概况、样方分布图、群落分层结构、优势种与入侵种分析，以及统计概览图表截图。</li>
+      </ul>
+    </div>
+
+    <div class="footer-note">植物数据来源：内置岭南植物图鉴库（94 种，参考《中国植物志》及地方植物志整理）<br>仅供课程实践使用 · 离线单文件版 v1.0</div>
+  </section>
+</main>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modalBox">
+    <div class="modal-hd"><h3 id="modalTitle">详情</h3><span class="modal-close" id="modalClose">×</span></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==================== 植物图鉴数据（内联，来自 plants.js） ==================== */
+// 紧凑构造器：减少重复代码，保证每条记录字段一致
+const P = (id, cn, lat, family, form, native, category, phenology, emoji, color,
+          desc, feature, usage, dist, level = '', invasive = false) =>
+  ({ id, cn, lat, family, form, native, category, phenology, emoji, color,
+     desc, feature, usage, dist, level, invasive });
+
+// 图鉴分类（含"全部"与"入侵警示"）
+const CATEGORIES = [
+  '全部', '观花乔木', '庭荫乔木', '棕榈类', '观花灌木',
+  '观叶地被', '水生植物', '藤本植物', '药用经济', '珍稀特色', '入侵警示'
+];
+
+const PLANTS = [
+  /* ========== 一、观花乔木 ========== */
+  P('P001','木棉花','Bombax ceiba','木棉科','乔木','乡土','观花乔木','花期2—4月','🌺','#E8734A',
+    '广州市花，落叶大乔木，早春先花后叶，满树橙红如火，是岭南最具代表性的春日景观树。',
+    '树干粗壮，幼树皮有圆锥状瘤刺；掌状复叶互生；花大，花瓣5枚，橙红或红色，簇生枝顶。',
+    '行道树、庭园观赏树；花、根、树皮可入药，清热利湿；木棉纤维可作填充材料。',
+    '华南各省广泛栽培，原产印度及东南亚。','国家二级保护野生种群'),
+
+  P('P002','凤凰木','Delonix regia','豆科','乔木','外来','观花乔木','花期5—7月','🌳','#E05A47',
+    '著名热带观赏乔木，夏季满树红花与羽状绿叶相映，被誉为"最热烈的树"。',
+    '二回偶数羽状复叶，小叶细小密集；花大，花瓣5枚鲜红色，上瓣有黄色斑纹；荚果长条形木质。',
+    '优良的庭荫树与行道树；木材可制家具；花可入药。',
+    '原产马达加斯加，华南各地广为栽培。'),
+
+  P('P003','美丽异木棉','Ceiba speciosa','木棉科','乔木','外来','观花乔木','花期9—12月','🌸','#E58FA8',
+    '又称"美人树"，秋冬季节满树粉红大花，是岭南秋日网红景观树。',
+    '树干下部明显膨大呈酒瓶状，绿色，外皮密生圆锥状刺；掌状复叶；花大，粉红色，花瓣边缘波状。',
+    '庭园观赏、行道树；果实棉絮可作填充物。',
+    '原产南美洲，华南城市绿化广泛应用。'),
+
+  P('P004','洋紫荆','Bauhinia × blakeana','豆科','乔木','栽培','观花乔木','花期11—次年3月','🌺','#B45F8A',
+    '香港特别行政区区花（紫荆花），为红花羊蹄甲与羊蹄甲的杂交种，通常不结果。',
+    '叶片先端2裂，形如羊蹄；花大，紫红色，花瓣5枚，上瓣较宽；能育雄蕊5枚。',
+    '行道树、庭园观赏；香港市花，具有文化象征意义。',
+    '华南广泛栽培，尤以香港、广州、南宁常见。'),
+
+  P('P005','宫粉紫荆','Bauhinia variegata','豆科','乔木','外来','观花乔木','花期2—4月','🌸','#D98BA8',
+    '早春开花，花大而芳香，粉红或淡紫，常与洋紫荆混植形成春日花带。',
+    '叶先端2裂；花冠蝶形，花瓣5枚，粉红色带深色脉纹；荚果扁平。',
+    '庭园观赏、行道树；花芽、嫩叶可食用；根、皮入药。',
+    '原产中国南部及印度、中南半岛，华南广布。'),
+
+  P('P006','大花紫薇','Lagerstroemia speciosa','千屈菜科','乔木','外来','观花乔木','花期5—8月','🌺','#A568B5',
+    '树冠开阔，夏季开出大型紫色花序，是华南常见的观花大乔木。',
+    '叶对生，革质；圆锥花序顶生，花大，花瓣6枚，紫色或粉紫色，边缘皱缩；蒴果球形。',
+    '庭荫树、行道树；叶、根入药，有清热解毒之效。',
+    '原产东南亚及澳大利亚，华南广泛栽培。'),
+
+  P('P007','紫薇','Lagerstroemia indica','千屈菜科','乔木','外来','观花乔木','花期6—9月','🌸','#C36FA2',
+    '俗称"痒痒树"，树皮光滑，轻挠枝干则枝叶颤动，花期长达百日。',
+    '树皮平滑，灰色或灰褐色；叶小，对生；圆锥花序，花瓣6枚，皱纹明显，色紫红、粉或白。',
+    '庭园观赏、盆景；根、树皮、花入药。',
+    '原产中国，华东、华中、华南普遍栽培。'),
+
+  P('P008','鸡蛋花','Plumeria rubra','夹竹桃科','乔木','外来','观花乔木','花期5—10月','🌼','#F0C04A',
+    '花瓣乳白、中心金黄，形似蛋白裹蛋黄，香气清甜，是岭南庭园常见树种。',
+    '枝条粗壮肉质，无毛；叶互生，聚生枝顶，长椭圆形；聚伞花序顶生，花冠裂片5枚，白色，中心黄色。',
+    '庭园观赏；花晒干可入药，清热利湿、止咳；提取香精。',
+    '原产墨西哥及中美洲，华南广泛栽培。'),
+
+  P('P009','火焰木','Spathodea campanulata','紫葳科','乔木','外来','观花乔木','花期3—5月','🔥','#E8663C',
+    '花橙红色，密集排列如燃烧的火焰，树冠浓密，观赏价值极高。',
+    '花萼佛焰苞状，外面密被绒毛；花冠钟状，橙红色，内有黄色条纹；奇数羽状复叶。',
+    '庭园观赏、行道树；树皮、叶入药。',
+    '原产非洲热带，华南地区广泛栽培。'),
+
+  P('P010','黄花风铃木','Tabebuia chrysantha','紫葳科','乔木','外来','观花乔木','花期2—4月','🌼','#F2B320',
+    '春季先花后叶，满树金黄，花形如风铃，是岭南早春代表性观花树。',
+    '掌状复叶，小叶5枚；花冠漏斗状，金黄色，喉部有深色条纹；果为长条形蒴果。',
+    '庭园观赏、行道树；木材坚硬耐用。',
+    '原产中南美洲，华南各地广泛引种。'),
+
+  P('P011','紫花风铃木','Tabebuia rosea','紫葳科','乔木','外来','观花乔木','花期12—次年3月','🌸','#C77BC0',
+    '冬末春初开花，花粉紫至玫瑰色，成团成簇，观赏期长。',
+    '掌状复叶；花冠漏斗状，粉紫色，花量大；蒴果长圆柱形。',
+    '庭园观赏、行道树。',
+    '原产中南美洲，华南栽培较广。'),
+
+  P('P012','腊肠树','Senna fistula','豆科','乔木','外来','观花乔木','花期6—8月','🌼','#E3A82B',
+    '夏季开满黄色下垂花序，果实长圆柱形如悬挂的腊肠，故名。',
+    '偶数羽状复叶；总状花序下垂，花黄色；荚果长圆柱形，黑褐色，长达60厘米。',
+    '庭荫树、行道树；果实、根、树皮入药，为传统泻下药。',
+    '原产南亚及东南亚，华南栽培。'),
+
+  P('P013','白玉兰','Yulania denudata','木兰科','乔木','外来','观花乔木','花期2—3月','🤍','#F2EEE0',
+    '早春先花后叶，花大洁白如玉，香气清雅，为中国传统名花。',
+    '落叶乔木；花单生枝顶，花被片9枚，白色，芳香；聚合蓇葖果。',
+    '庭园观赏；花可提香、入药；上海市市花。',
+    '原产中国中部，华南有栽培。'),
+
+  P('P014','荷花玉兰','Magnolia grandiflora','木兰科','乔木','外来','观花乔木','花期5—7月','🤍','#EFE9D2',
+    '常绿大乔木，花大如荷花，白色芳香，叶片厚革质，四季常青。',
+    '叶厚革质，表面亮绿，背面锈色绒毛；花大，花被片9—12枚，白色，芳香；聚合果圆柱形。',
+    '庭荫树、行道树；叶可入药。',
+    '原产北美东南部，华南广泛栽培。'),
+
+  P('P015','桂花','Osmanthus fragrans','木犀科','乔木','外来','观花乔木','花期9—10月','🌼','#D8B24C',
+    '花香浓郁，中秋前后盛开，是岭南庭园与糕点茶饮的经典香源。',
+    '叶对生，革质，椭圆形；花簇生叶腋，花冠4裂，黄色或橙黄色，香气浓烈；核果紫黑色。',
+    '庭园观赏；花可制茶、酿酒、做糕点；桂花糕、桂花酒为岭南特色。',
+    '原产中国西南部，长江流域及华南广泛栽培。'),
+
+  /* ===== 庭荫乔木 ===== */
+  P('P016','小叶榕','Ficus microcarpa','桑科','乔木','乡土','庭荫乔木','常绿','🌳','#3E8E5A',
+    '华南分布最广的行道树之一，树冠浓密，垂生气生根，生命力极强。',
+    '叶椭圆形，革质，全缘；隐头花序球形，成熟时淡红色；气生根下垂如须。',
+    '行道树、庭荫树、绿篱；气生根、叶入药。',
+    '广布于华南、西南，是岭南代表性乡土树种。'),
+
+  P('P017','高山榕','Ficus altissima','桑科','乔木','乡土','庭荫乔木','常绿','🌳','#3D8654',
+    '树体高大，树冠广阔，叶大而厚实，是华南常见的巨型庭荫树。',
+    '叶卵状椭圆形，厚革质；隐头花序成对腋生，成熟时橙红色；常有气生根。',
+    '庭荫树、行道树；是岭南村口风水树常见树种。',
+    '分布于华南、西南及东南亚。'),
+
+  P('P018','黄葛树','Ficus virens','桑科','乔木','乡土','庭荫乔木','春秋落叶','🌳','#4F9458',
+    '又称大叶榕，新叶黄绿色，树冠庞大，是南方村镇常见古树。',
+    '叶卵状披针形，全缘；隐头花序球形，成熟时红色；春季换叶时满树金黄。',
+    '庭荫树、行道树；树皮、根入药。',
+    '华南、西南广泛分布。'),
+
+  P('P019','菩提树','Ficus religiosa','桑科','乔木','外来','庭荫乔木','常绿','🌳','#5C9B62',
+    '佛教圣树，相传释迦牟尼在菩提树下悟道，叶形独特，先端长尾尖。',
+    '叶近圆形，先端尾状长尖，基部心形，叶脉明显；隐头花序球形。',
+    '庭园观赏、寺院绿化；叶可作书签，木材可制器具。',
+    '原产印度、东南亚，华南寺院及庭园栽培。'),
+
+  P('P020','人面子','Dracontomelon duperreanum','漆树科','乔木','乡土','庭荫乔木','常绿','🌳','#4A8B55',
+    '岭南特色乡土树种，果实内果皮有孔，形似人面，故名。',
+    '奇数羽状复叶，小叶互生；圆锥花序腋生；核果球形，成熟时黄色，果核有5个孔。',
+    '庭荫树、行道树；果实可食，木材优良。',
+    '分布于广东、广西、云南等地。'),
+
+  P('P021','香樟','Cinnamomum camphora','樟科','乔木','乡土','庭荫乔木','常绿','🌳','#4B8C63',
+    '全株含樟脑香气，树姿雄伟，是长江以南最重要的庭荫与用材树种。',
+    '叶互生，卵状椭圆形，离基三出脉，揉之有樟脑味；圆锥花序；浆果状核果紫黑色。',
+    '庭荫树、行道树；木材制家具、箱柜；提取樟脑、樟油。',
+    '广布于长江以南各省，华南常见栽培。'),
+
+  P('P022','阴香','Cinnamomum burmanni','樟科','乔木','乡土','庭荫乔木','常绿','🌳','#4E8F60',
+    '树皮有肉桂香气，常作行道树与庭园树，与香樟相似但叶脉不同。',
+    '叶互生，卵形，离基三出脉，脉腋有腺体；圆锥花序；果实卵圆形。',
+    '行道树、庭园树；树皮可代肉桂入药，叶可提芳香油。',
+    '分布于华南、西南地区。'),
+
+  P('P023','秋枫','Bischofia javanica','叶下珠科','乔木','乡土','庭荫乔木','常绿','🌳','#3F8350',
+    '树冠圆整，生命力强，常见于华南绿地与河岸绿化。',
+    '三出复叶，小叶卵形，边缘有锯齿；雌雄异株，圆锥花序；果实球形，淡褐色。',
+    '庭荫树、行道树；木材坚重；果可食。',
+    '广布于华南、西南及东南亚。'),
+
+  P('P024','芒果','Mangifera indica','漆树科','乔木','外来','庭荫乔木','常绿','🥭','#E9A93B',
+    '著名热带果树，同时树冠浓密，是华南常见的行道与庭园树。',
+    '叶互生，长披针形，革质；圆锥花序顶生，花小而多；核果形态多样，成熟时黄色。',
+    '果树、庭荫树；果实著名水果；叶、树皮入药。',
+    '原产印度、东南亚，华南广泛栽培。'),
+
+  P('P025','荔枝','Litchi chinensis','无患子科','乔木','乡土','庭荫乔木','常绿','🩷','#D86B72',
+    '岭南名果，"一骑红尘妃子笑"说的就是它，果皮有鳞斑状突起。',
+    '偶数羽状复叶，小叶披针形，革质，亮绿；圆锥花序顶生；核果球形，果皮有鳞斑，成熟时红色。',
+    '果树、庭园树；果肉补益；荔枝干、荔枝蜜为岭南特产。',
+    '原产中国华南，广东、广西、福建主产。'),
+
+  P('P026','龙眼','Dimocarpus longan','无患子科','乔木','乡土','庭荫乔木','常绿','🟤','#B98B5E',
+    '岭南佳果之一，与荔枝并称"荔龙"，果肉晶莹剔透，味甜。',
+    '偶数羽状复叶，小叶长椭圆形，叶背粉绿色；圆锥花序；核果球形，果皮黄褐色，较光滑。',
+    '果树、庭园树；桂圆干入药，补心安神。',
+    '原产中国华南，广东、广西主产。'),
+
+  P('P027','菠萝蜜','Artocarpus heterophyllus','桑科','乔木','外来','庭荫乔木','常绿','🍈','#D9A640',
+    '世界最大的树生果实，单果可达数十斤，果肉金黄香甜，是岭南特色水果。',
+    '叶互生，椭圆形，革质；花单性，雌花序生于树干或老枝上；聚花果巨大，外皮有六角形瘤状突起。',
+    '果树、庭荫树；果肉可食，种子可煮食。',
+    '原产印度、东南亚，华南热带地区栽培。'),
+
+  P('P028','糖胶树','Alstonia scholaris','夹竹桃科','乔木','乡土','庭荫乔木','常绿','🌳','#4A8F5F',
+    '又称灯架树、面条树，花期气味浓烈，是华南城市常见的行道树。',
+    '叶4—7枚轮生，倒卵状长圆形；聚伞花序顶生，花白色，气味浓；蓇葖果细长如面条，下垂。',
+    '行道树、庭园树；树皮、叶入药，有清热解毒之效。',
+    '分布于华南、西南及东南亚。'),
+
+  P('P029','南洋杉','Araucaria cunninghamii','南洋杉科','乔木','外来','庭荫乔木','常绿','🌲','#397A50',
+    '树形塔状端正，枝叶层次分明，常植于庭园与校园作观赏树。',
+    '树干通直，侧枝轮生；幼树叶片针形，老树叶片卵形；球果卵圆形。',
+    '庭园观赏、纪念树；木材可供建筑、家具。',
+    '原产澳大利亚及新几内亚，华南栽培。'),
+
+  P('P030','小叶榄仁','Terminalia neotaliala','使君子科','乔木','外来','庭荫乔木','落叶','🌳','#5BA063',
+    '枝条轮生、层次清晰，树形如伞，秋冬落叶后枝条更显优美。',
+    '叶互生，倒卵形，全缘，常簇生枝端；穗状花序；果实有翅，形如小榄。',
+    '行道树、庭园观赏；是华南城市绿化的热门树种。',
+    '原产非洲热带，华南广泛栽培。'),
+
+  /* ===== 棕榈类 ===== */
+  P('P031','大王椰子','Roystonea regia','棕榈科','乔木','外来','棕榈类','常绿','🌴','#5C9B5E',
+    '树干高大挺直，可达20米，是海南与华南城市标志性的棕榈景观树。',
+    '茎单生，粗壮，顶端膨大；羽状复叶，叶鞘形成明显的冠茎；花序肉穗状，果小，紫黑色。',
+    '行道树、庭园观赏；是热带滨海城市标志性树种。',
+    '原产古巴、中美洲，华南热带地区广泛栽培。'),
+
+  P('P032','假槟榔','Archontophoenix alexandrae','棕榈科','乔木','外来','棕榈类','常绿','🌴','#5DA162',
+    '树姿优美，羽状叶下垂，常用于华南滨海大道与庭园绿化。',
+    '茎单生，有环状叶痕，基部略膨大；羽状复叶，叶背灰绿色；花序下垂，果实红色。',
+    '行道树、庭园观赏。',
+    '原产澳大利亚东部，华南广泛栽培。'),
+
+  P('P033','老人葵','Washingtonia robusta','棕榈科','乔木','外来','棕榈类','常绿','🌴','#6B9E58',
+    '又称华盛顿棕，树干高耸，叶扇形下垂形成"裙"状枯叶，极具热带风情。',
+    '茎细长，高可达25米；叶扇形，掌状深裂，叶柄长，枯叶下垂覆盖树干；果小，黑色。',
+    '行道树、庭园观赏，滨海绿化常用。',
+    '原产墨西哥，华南栽培广泛。'),
+
+  P('P034','桄榔','Arenga pinnata','棕榈科','乔木','乡土','棕榈类','常绿','🌴','#4F8F58',
+    '中国热带地区重要的乡土棕榈，茎髓可提取淀粉，叶可作纤维。',
+    '茎单生，粗壮，被叶鞘纤维包裹；羽状复叶，小叶基部不等宽；花序大型下垂，果实近球形。',
+    '庭园观赏；茎髓制"桄榔粉"，叶纤维制绳刷。',
+    '分布于广东、广西、云南、海南及东南亚。'),
+
+  P('P035','蒲葵','Livistona chinensis','棕榈科','乔木','乡土','棕榈类','常绿','🌴','#5B9A55',
+    '叶大呈扇形，是广东江门新会"葵扇"的原料，岭南地区栽培历史悠久。',
+    '茎单生，直立；叶扇形，掌状深裂，裂片先端下垂；花序圆锥状，果实椭圆形，蓝黑色。',
+    '庭园观赏；叶片制葵扇、蓑衣、编织品，是新会特产。',
+    '分布于中国华南、台湾及日本，广东新会著名。'),
+
+  /* ===== 观花灌木 ===== */
+  P('P036','簕杜鹃','Bougainvillea spectabilis','紫茉莉科','灌木','外来','观花灌木','花期全年','🌺','#D9537A',
+    '深圳市市花，俗称三角梅，苞片艳丽如花，花期长，是岭南最常见的立体绿化植物。',
+    '枝有刺；叶互生，卵形；花小，白色，三朵聚生，外有3枚大型纸质苞片，紫红、玫红或橙色。',
+    '垂直绿化、花篱、盆景；深圳市市花。',
+    '原产南美洲，华南各地广泛栽培。'),
+
+  P('P037','朱槿','Hibiscus rosa-sinensis','锦葵科','灌木','外来','观花灌木','花期全年','🌺','#E0525E',
+    '又称扶桑，花色丰富，是广西南宁等城市的市花，华南庭园常见。',
+    '叶互生，阔卵形，边缘有锯齿；花大，单生叶腋，花冠漏斗状，花瓣5枚，雄蕊柱长而突出。',
+    '庭园观赏、花篱；花、叶入药，清热利湿。',
+    '原产中国南部及东南亚，华南广泛栽培。'),
+
+  P('P038','龙船花','Ixora chinensis','茜草科','灌木','乡土','观花灌木','花期5—7月','🔴','#D9534F',
+    '花序如绣球，橙红色鲜艳，是华南常见的观花灌木与绿篱植物。',
+    '叶对生，长椭圆形，革质；聚伞花序顶生，密集呈伞房状，花冠高脚碟状，橙红或红色。',
+    '庭园观赏、绿篱；全株入药，有凉血、活血之效。',
+    '分布于广东、广西、福建及东南亚。'),
+
+  P('P039','山茶花','Camellia japonica','山茶科','灌木','外来','观花灌木','花期1—4月','🌸','#D9647C',
+    '冬春开花，花大色艳，花瓣层叠，是中国传统十大名花之一。',
+    '叶互生，革质，卵形，边缘有锯齿；花单生或2—3朵，花瓣多数，红色、粉色或白色；蒴果球形。',
+    '庭园观赏、盆栽；种子可榨茶油；花入药。',
+    '原产中国东部及日本，华南广泛栽培。'),
+
+  P('P040','栀子花','Gardenia jasminoides','茜草科','灌木','乡土','观花灌木','花期5—7月','🤍','#F0E9C8',
+    '花洁白芳香，是岭南人记忆中的夏日香气，果实可作天然黄色染料。',
+    '叶对生，革质，长圆状披针形；花单生枝顶，花冠高脚碟状，白色，芳香；果实卵形，有棱，黄色。',
+    '庭园观赏；花可食、提香；果实入药，泻火除烦，亦可提取栀子黄色素。',
+    '分布于中国长江以南各省，华南常见。'),
+
+  P('P041','红花檵木','Loropetalum chinense var. rubrum','金缕梅科','灌木','栽培','观花灌木','花期4—5月','🌸','#C4556B',
+    '红叶红花，色彩浓烈，是华南绿化中极常用的色块与造型灌木。',
+    '叶互生，革质，暗紫红色；花簇生，花瓣4枚，细长带状，紫红色；蒴果木质。',
+    '色块绿篱、造型树桩；庭园观赏。',
+    '为檵木的红花变种，湖南、广西等地培育，华南广植。'),
+
+  P('P042','夹竹桃','Nerium oleander','夹竹桃科','灌木','外来','观花灌木','花期6—10月','🌸','#D9848F',
+    '花似桃花，四季常绿，但全株剧毒，修剪与接触时须格外小心。',
+    '叶3—4枚轮生，革质，线状披针形；聚伞花序顶生，花冠漏斗状，粉红、红或白色，重瓣。',
+    '庭园观赏、抗污染绿化；⚠️全株含强心苷，剧毒，严禁误食。',
+    '原产印度及地中海地区，华南广泛栽培。'),
+
+  P('P043','野牡丹','Melastoma candidum','野牡丹科','灌木','乡土','观花灌木','花期5—7月','🟣','#9B6BB5',
+    '华南山地常见野生灌木，花大紫红色，果实俗称"奶头果"，可食。',
+    '茎、叶密被糙毛；叶对生，卵形，基出脉3—5条；花簇生枝顶，花瓣5枚，紫红色；浆果坛状，被糙毛。',
+    '庭园观赏；果可食；根、叶入药，清热利湿。',
+    '广布于华南、西南丘陵山地。'),
+
+  P('P044','桃金娘','Rhodomyrtus tomentosa','桃金娘科','灌木','乡土','观花灌木','花期4—6月','🟣','#A566AE',
+    '岭南人俗称"岗捻"，果实叫"捻子"，是很多人的童年野果，可鲜食、酿酒。',
+    '嫩枝、叶背面密被灰白色绒毛；叶对生，椭圆形；花单生或2—3朵，粉红色；浆果卵形，成熟时紫黑色。',
+    '庭园观赏；果实可食、酿酒；根、叶、果入药，补血、收敛。',
+    '广布于华南丘陵山坡，广东、广西常见。'),
+
+  P('P045','九里香','Murraya exotica','芸香科','灌木','乡土','观花灌木','花期4—8月','🤍','#EDE9D0',
+    '花香飘远，故名九里香，是岭南盆景与绿篱的经典树种。',
+    '奇数羽状复叶，小叶3—7枚，卵形，革质，有油点；聚伞花序顶生，花白色，芳香；浆果橙黄色。',
+    '绿篱、盆景；花可提香；叶、根入药，行气止痛。',
+    '分布于华南、西南及东南亚。'),
+
+  P('P046','米兰','Aglaia odorata','楝科','灌木','外来','观花灌木','花期全年','💛','#E1C24A',
+    '花小而黄色，香气似兰花，是南方庭园与室内常见的芳香植物。',
+    '奇数羽状复叶，小叶3—5枚，倒卵形；圆锥花序腋生，花小，黄色，芳香；浆果卵形，红色。',
+    '庭园观赏、盆栽；花可提芳香油、制茶。',
+    '原产东南亚，华南广泛栽培。'),
+
+  P('P047','茉莉花','Jasminum sambac','木犀科','灌木','外来','观花灌木','花期5—10月','🤍','#F2EEDD',
+    '花香清甜浓郁，是茉莉花茶与岭南花卉的代表，夏日常见。',
+    '叶对生，卵形，革质；聚伞花序顶生或腋生，花冠白色，重瓣或单瓣，芳香；浆果黑色。',
+    '庭园观赏、盆栽；花可制茉莉花茶、提取香精；花、根入药。',
+    '原产印度及东南亚，华南广泛栽培。'),
+
+  P('P048','琴叶珊瑚','Jatropha integerrima','大戟科','灌木','外来','观花灌木','花期全年','❤️','#DD5A5A',
+    '又称日日樱，全年开红色小花，是华南庭园常见的观花灌木。',
+    '叶互生，琴形或倒卵形，全缘；聚伞花序顶生，花冠红色，花瓣5枚；蒴果球形。',
+    '庭园观赏、花篱；⚠️全株汁液有毒，避免接触。',
+    '原产中美洲及加勒比地区，华南广泛栽培。'),
+
+  P('P049','黄槐决明','Senna surattensis','豆科','灌木','外来','观花灌木','花期全年','💛','#E8B736',
+    '全年开黄色花，树冠半球形，常作行道树与绿篱。',
+    '偶数羽状复叶，小叶7—9对，倒卵形；总状花序伞房状，花黄色；荚果扁平。',
+    '行道树、庭园观赏；根、叶入药。',
+    '原产南亚及东南亚，华南广泛栽培。'),
+
+  P('P050','福建茶','Carmona microphylla','紫草科','灌木','乡土','观花灌木','常绿','🌿','#4C8B55',
+    '又称基及树，枝叶细密耐修剪，是岭南盆景"福建茶"的经典树种。',
+    '叶互生，倒卵形，革质，表面有光泽，叶缘有细锯齿；花小，白色；核果红色。',
+    '绿篱、盆景；是广东、福建传统盆景主要树种。',
+    '分布于华南、台湾及东南亚。'),
+
+  P('P051','黄金榕','Ficus microcarpa "Golden Leaves"','桑科','灌木','栽培','观花灌木','常绿','🟡','#D8BF4A',
+    '小叶榕的金叶栽培品种，叶色金黄亮丽，常用于色块与造型绿篱。',
+    '叶互生，椭圆形，革质，金黄色；隐头花序球形；耐修剪。',
+    '色块、绿篱、造型树；庭园观赏。',
+    '为小叶榕的栽培变种，华南广泛种植。'),
+
+  P('P052','鸳鸯茉莉','Brunfelsia latifolia','茄科','灌木','外来','观花灌木','花期4—6月','🟣','#A97BB8',
+    '花初开紫蓝色，后渐变为白色，同一株上两色并存，故名鸳鸯茉莉。',
+    '叶互生，长椭圆形；花单生或数朵簇生，花冠高脚碟状，初开紫色后变白，芳香。',
+    '庭园观赏、盆栽；花有香气。',
+    '原产南美洲，华南栽培。'),
+
+  /* ===== 观叶地被 ===== */
+  P('P053','春羽','Thaumatophyllum bipinnatifidum','天南星科','地被','外来','观叶地被','常绿','🌿','#4C9860',
+    '叶片巨大，羽状深裂，姿态舒展，是华南庭园与室内常见的观叶植物。',
+    '茎粗壮；叶柄长，叶片宽大，轮廓心形，羽状深裂，裂片边缘波状，革质亮绿。',
+    '庭园观赏、室内盆栽；净化空气。',
+    '原产南美洲，华南广泛栽培。'),
+
+  P('P054','龟背竹','Monstera deliciosa','天南星科','地被','外来','观叶地被','常绿','🌿','#4E9A5C',
+    '叶片有孔与裂口，形似龟背，是极受欢迎的室内外观叶植物。',
+    '茎粗壮，蔓生；叶大，心状卵形，羽状分裂，叶缘与中脉两侧有椭圆形孔洞；佛焰苞花序。',
+    '庭园观赏、室内盆栽；果实可食（需充分成熟）。',
+    '原产中美洲热带，华南广泛栽培。'),
+
+  P('P055','绿萝','Epipremnum aureum','天南星科','藤本','外来','观叶地被','常绿','🌿','#5FA65F',
+    '藤蔓垂挂，叶色翠绿，极易养护，是室内外绿化与垂直绿化的常用植物。',
+    '茎蔓生，节上有气生根；叶互生，心形，革质，全缘，绿色有黄色斑纹变种；佛焰苞花序。',
+    '室内盆栽、垂吊绿化、水培；净化空气。',
+    '原产大洋洲所罗门群岛，华南广泛栽培。'),
+
+  P('P056','肾蕨','Nephrolepis cordifolia','肾蕨科','地被','乡土','观叶地被','常绿','🌿','#5A9E59',
+    '叶片披针形羽状，根状茎有圆形块茎，是华南林下常见的蕨类地被。',
+    '根状茎直立，有块状茎；叶簇生，披针形，羽状深裂；孢子囊群肾形，生于叶背。',
+    '庭园地被、盆栽；全草入药，清热利湿。',
+    '广布于华南、西南林下及阴湿处。'),
+
+  P('P057','麦冬','Ophiopogon japonicus','百合科','地被','乡土','观叶地被','常绿','🌿','#5E9C62',
+    '常绿矮生地被，叶细如麦，耐阴耐踩，是南方绿地边缘常用镶边植物。',
+    '根状茎短，有纺锤形小块根；叶丛生，线形，革质；总状花序，花小，淡紫色；浆果蓝色。',
+    '地被、镶边；块根入药，养阴润肺（麦冬）。',
+    '分布于中国华东、华南、西南及日本。'),
+
+  P('P058','美人蕉','Canna indica','美人蕉科','地被','外来','观叶地被','花期6—10月','🌺','#E0683F',
+    '花大色艳，叶宽大翠绿，常用于路边花坛与水体边缘绿化。',
+    '根茎肥大；叶互生，宽椭圆形，叶鞘抱茎；总状花序顶生，花大，红色或黄色，花瓣状退化雄蕊。',
+    '花坛、水边绿化；根茎入药，清热利湿；可提取淀粉。',
+    '原产美洲热带，华南广泛栽培归化。'),
+
+  P('P059','水鬼蕉','Hymenocallis littoralis','石蒜科','地被','外来','观叶地被','花期7—9月','🤍','#E8E6D4',
+    '花白色，花瓣细长下垂，中心有杯状副冠，形态独特，是滨海与庭园常见花卉。',
+    '鳞茎球形；叶基生，剑形；伞形花序，花被管细长，裂片线形下垂，副冠杯状白色。',
+    '庭园观赏、盆栽；花可提取香精。',
+    '原产美洲热带，华南滨海地区栽培。'),
+
+  P('P060','细叶芒','Miscanthus sinensis "Gracillimus"','禾本科','地被','栽培','观叶地被','常绿','🌾','#B5A85C',
+    '叶片纤细下垂，秋季抽出银白色花穗，是自然式花境与滨水绿化的常用观赏草。',
+    '多年生草本，秆直立；叶片线形，细窄，弯曲下垂；圆锥花序银白色至淡红色。',
+    '花境、滨水绿化、地被；观赏为主。',
+    '为芒的栽培品种，华南园林广泛应用。'),
+
+  /* ===== 水生植物 ===== */
+  P('P061','荷花','Nelumbo nucifera','莲科','水生','乡土','水生植物','花期6—9月','🪷','#E58AA8',
+    '出淤泥而不染，花大色美，地下茎（藕）与种子（莲子）均可食用，是岭南水景经典植物。',
+    '根状茎肥大有节（藕）；叶盾状圆形，表面有蜡质；花单生，大而芳香，花瓣多数，粉红或白色；莲蓬可结莲子。',
+    '池塘水景；藕、莲子食用；荷叶、莲子心、藕节入药。',
+    '广泛分布于中国南北水域，华南池塘常见栽培。'),
+
+  P('P062','睡莲','Nymphaea tetragona','睡莲科','水生','外来','水生植物','花期6—8月','🪷','#C88FC0',
+    '叶片浮于水面，昼开夜合，花色丰富，是水池与盆栽水景的常客。',
+    '根茎短粗；叶浮水，近圆形，基部有深裂，表面有光泽；花浮水或稍挺出，花瓣多数，白、粉、黄、蓝等色。',
+    '水池绿化、盆栽；花可入药；部分品种可食用。',
+    '原产亚洲热带，华南广泛栽培。'),
+
+  P('P063','再力花','Thalia dealbata','竹芋科','水生','外来','水生植物','花期6—9月','🟣','#9B79B5',
+    '植株高大挺拔，紫色小花藏在纸质苞片中，是华南湿地与滨水绿化的明星植物。',
+    '地下根茎发达；叶大，卵状披针形，灰绿色，被白粉；花茎高长，花序圆锥状，花紫色，苞片纸质。',
+    '湿地绿化、水景；观赏为主。',
+    '原产美洲，华南湿地公园广泛栽培。'),
+
+  P('P064','梭鱼草','Pontederia cordata','雨久花科','水生','外来','水生植物','花期5—9月','💙','#7B93C8',
+    '蓝紫色花穗挺立水面上，叶片心形，是滨水绿化常用的水生花卉。',
+    '根茎短；叶基生，心形或箭形，叶柄长；穗状花序顶生，花蓝紫色，密集；蒴果。',
+    '水景、湿地绿化；观赏为主。',
+    '原产美洲，华南湿地广泛栽培。'),
+
+  P('P065','芦苇','Phragmites australis','禾本科','水生','乡土','水生植物','花期8—11月','🌾','#B3A45F',
+    '成片生长于河岸湿地，茎秆高直，秋季花序如絮，是岭南水乡常见的湿地植物。',
+    '根状茎粗壮；秆高大，直立；叶片线形；圆锥花序大型，分枝多，小穗含数花，颖果。',
+    '湿地修复、水景；茎可编席、造纸；根、茎入药。',
+    '世界广布，华南河滩、湿地常见。'),
+
+  P('P066','香蒲','Typha orientalis','香蒲科','水生','乡土','水生植物','花期6—8月','🌾','#A99A5C',
+    '水生挺水植物，果序圆柱形如蜡烛，俗称"水烛"，常见于池塘浅水处。',
+    '根状茎匍匐；叶线形，长达1米；雌雄花序紧密相接，雌花序圆柱形，黄褐色；果序如烛。',
+    '水景、湿地绿化；花粉（蒲黄）入药；叶可编织。',
+    '广布于中国南北湿地，华南常见。'),
+
+  P('P067','凤眼蓝','Eichhornia crassipes','雨久花科','水生','入侵','水生植物','花期7—10月','💜','#9B72B5',
+    '俗称水葫芦，繁殖极快，易覆盖水面堵塞河道，是世界性恶性入侵水生杂草。',
+    '漂浮草本；叶柄中部膨大成气囊；叶卵形；穗状花序，花蓝紫色，花瓣6枚；蒴果。',
+    '⚠️入侵物种，不可随意引种或弃养；可作水体净化与饲料，但须严格控制。',
+    '原产南美洲，华南水域已归化泛滥。','无',true),
+
+  /* ===== 藤本植物 ===== */
+  P('P068','炮仗花','Pyrostegia venusta','紫葳科','藤本','外来','藤本植物','花期1—3月','🟠','#E67E22',
+    '橙红色花成串下垂如鞭炮，冬春盛开，是岭南庭园围墙与廊架的热门藤本。',
+    '藤本，卷须攀援；叶对生，二出复叶，小叶卵形；圆锥花序顶生，花冠管状，橙红色，花蕾排列如炮仗。',
+    '垂直绿化、花廊、围墙美化；观赏为主。',
+    '原产南美洲，华南广泛栽培。'),
+
+  P('P069','使君子','Quisqualis indica','使君子科','藤本','外来','藤本植物','花期5—9月','🌺','#D9828E',
+    '花初开白色后转粉红，果实为传统驱虫良药"使君子"，岭南庭园常见。',
+    '攀援灌木；叶对生，长椭圆形；穗状花序顶生，花冠管细长，花瓣5枚，初白后红；果实橄榄形有棱。',
+    '花架、围墙绿化；果实入药，驱虫消积，尤治小儿蛔虫。',
+    '原产东南亚，华南栽培或逸生。'),
+
+  P('P070','凌霄','Campsis grandiflora','紫葳科','藤本','乡土','藤本植物','花期6—9月','🟠','#E07A2C',
+    '橙红色大花成簇，攀援向上，是庭园花架与墙面的常见观花藤本。',
+    '攀援藤本，气生根附着；奇数羽状复叶，小叶7—9枚；圆锥花序顶生，花冠漏斗状，橙红色；蒴果长形。',
+    '花架、墙面绿化；花入药，活血通经。',
+    '分布于中国华东、华中、华南。'),
+
+  P('P071','爬山虎','Parthenocissus tricuspidata','葡萄科','藤本','乡土','藤本植物','花期6月','🌿','#5E9E52',
+    '依靠吸盘攀附墙面，夏季浓绿，秋季变红，是建筑垂直绿化的经典植物。',
+    '藤本，卷须顶端有吸盘；叶宽卵形，常3裂，边缘有锯齿；聚伞花序，花小，黄绿色；浆果蓝黑色。',
+    '墙面绿化、遮阴降温；根、茎入药。',
+    '广布于中国南北，华南山区亦有分布。'),
+
+  P('P072','五爪金龙','Ipomoea cairica','旋花科','藤本','入侵','藤本植物','花期全年','💜','#9B7EB5',
+    '藤蔓攀缠，花紫红色喇叭状，繁殖迅速，常覆盖压制本土植物，为华南常见入侵藤本。',
+    '多年生藤本，茎缠绕；叶掌状5深裂；花冠漏斗状，紫红色或紫色；蒴果球形。',
+    '⚠️入侵物种，需控制；花可观赏但不宜随意种植。',
+    '原产热带亚洲及非洲，华南已广泛逸生。','无',true),
+
+  P('P073','薇甘菊','Mikania micrantha','菊科','藤本','入侵','藤本植物','花期全年','⚠️','#C4453C',
+    '号称"植物杀手"，生长极快，攀爬覆盖并绞杀其他植物，是世界最恶性入侵杂草之一。',
+    '多年生攀援草本；叶对生，心形，边缘有浅锯齿；头状花序小而多，白色，聚成圆锥状；瘦果有冠毛。',
+    '⚠️一级恶意入侵物种，发现应及时清除上报，严禁传播。',
+    '原产中南美洲，华南（尤其珠江口）危害严重。','无',true),
+
+  P('P074','飞机草','Chromolaena odorata','菊科','灌木','入侵','藤本植物','花期全年','⚠️','#B85C4A',
+    '多年生草本或亚灌木，扩散力强，侵占荒地与林地，是华南常见入侵植物。',
+    '茎直立，被毛；叶对生，卵形，三出脉，揉之有香气；头状花序淡紫色，排成伞房状；瘦果有冠毛。',
+    '⚠️入侵物种；全草可入药（民间止血），但须严控扩散。',
+    '原产中美洲，华南、西南已归化。','无',true),
+
+  /* ===== 药用经济（岭南道地药材） ===== */
+  P('P075','茶枝柑','Citrus reticulata "Chazhi"','芸香科','灌木','栽培','药用经济','果期11—12月','🍊','#E8932F',
+    '广东新会特产，果皮晒干陈化后即名贵中药"新会陈皮"，陈化越久价值越高。',
+    '常绿小乔木；叶互生，单身复叶，叶柄有翼叶；花白色，芳香；柑果扁圆形，成熟时橙黄色，皮有油点。',
+    '陈皮理气健脾、燥湿化痰；果肉可食；是岭南药食同源的代表。',
+    '原产广东新会，江门、台山等地广泛栽培。','地理标志产品'),
+
+  P('P076','春砂仁','Amomum villosum','姜科','地被','乡土','药用经济','花期5—6月','🌿','#6E9E5A',
+    '又称阳春砂，广东道地药材"四大南药"之一，果实芳香，化湿行气。',
+    '多年生草本，根状茎匍匐；叶二列，长披针形；穗状花序从根茎抽出，花白色带粉；蒴果椭圆形，成熟时紫红色，有刺状突起。',
+    '果实入药，化湿开胃、温脾止泻；阳春砂为正品产地。',
+    '分布于广东阳春、茂名及广西、云南等地。','道地药材'),
+
+  P('P077','巴戟天','Morinda officinalis','茜草科','藤本','乡土','药用经济','全年','🌿','#8A9E5E',
+    '广东道地药材"四大南药"之一，以根入药，是著名的补肾壮阳药。',
+    '藤状灌木；根肉质，肥厚，呈念珠状；叶对生，长椭圆形；花序头状，花白色；聚合果近球形。',
+    '根入药，补肾阳、强筋骨、祛风湿；为广东、广西道地药材。',
+    '分布于广东、广西、福建等地山地林下。','道地药材'),
+
+  P('P078','广藿香','Pogostemon cablin','唇形科','灌木','外来','药用经济','全年','🌿','#5F9E63',
+    '唇形科芳香植物，是藿香正气水的主要原料，在广东栽培历史悠久。',
+    '多年生草本或灌木；叶对生，卵形，边缘有钝齿，揉之有特异香气；轮伞花序密集，花淡紫色；小坚果。',
+    '地上部分入药，芳香化浊、和中止呕；提取广藿香油。',
+    '原产东南亚，广东、广西、海南广泛栽培。','道地药材'),
+
+  P('P079','金银花','Lonicera japonica','忍冬科','藤本','乡土','药用经济','花期4—6月','🤍','#E5CE6A',
+    '花初白后黄，故名金银花，是岭南凉茶与清热类中药的常用原料。',
+    '半常绿缠绕藤本；叶对生，卵形；花成对腋生，花冠管状，初白色后变黄色，芳香；浆果黑色。',
+    '花蕾入药，清热解毒、疏散风热；凉茶、花茶常用。',
+    '广布于中国南北，华南山地、庭园常见。'),
+
+  P('P080','夏枯草','Prunella vulgaris','唇形科','地被','乡土','药用经济','花期4—6月','🟣','#9B7BAE',
+    '穗状花序短圆柱状，夏日果穗枯黄，故名夏枯草，是岭南凉茶清火常用药材。',
+    '多年生草本；叶对生，卵状长圆形；轮伞花序密集组成顶生短穗状花序，花紫色；果穗枯时黄褐色。',
+    '果穗入药，清火明目、散结消肿；凉茶配方常见。',
+    '广布于中国南北荒地、路边，华南常见。'),
+
+  P('P081','鸡骨草','Abrus cantoniensis','豆科','藤本','乡土','药用经济','全年','🌿','#719B5A',
+    '岭南凉茶常用药材，全草清热利湿、疏肝止痛，但种子有毒须去除。',
+    '藤状灌木；偶数羽状复叶，小叶倒卵形；总状花序，花淡紫色；荚果长圆形，种子黑色有毒。',
+    '全草（去种子）入药，清热利湿、疏肝止痛；广东凉茶常用。',
+    '分布于广东、广西丘陵山坡。','⚠️种子有毒'),
+
+  P('P082','罗汉果','Siraitia grosvenorii','葫芦科','藤本','乡土','药用经济','果期7—9月','🟤','#A9784A',
+    '广西桂林特产，果实极甜但热量低，是润喉止咳的天然甜味剂。',
+    '多年生攀援藤本；叶互生，心形；雌雄异株，花黄色；果实球形或扁球形，成熟时深褐色，表面有细毛。',
+    '果实入药，清热润肺、利咽开音；代糖饮料常用。',
+    '主产广西桂林、柳州及广东部分地区。','地理标志产品'),
+
+  P('P083','沉香','Aquilaria sinensis','瑞香科','乔木','乡土','药用经济','全年','🌳','#6E8E5A',
+    '国家二级保护树种，受伤后分泌树脂形成名贵沉香，是岭南重要的珍稀经济树种。',
+    '常绿乔木；叶互生，椭圆形，革质；伞形花序，花黄绿色，芳香；蒴果木质，倒卵形，被绒毛。',
+    '含树脂的木材（沉香）为名贵香料与药材，行气止痛、温中止呕；野生种群受保护。',
+    '分布于广东、广西、海南、香港等地。','国家二级保护'),
+
+  P('P084','肉桂','Cinnamomum cassia','樟科','乔木','栽培','药用经济','全年','🌿','#8B6E4A',
+    '树皮即常用香料与药材"桂皮"，广东、广西栽培历史悠久。',
+    '常绿乔木；叶互生，长椭圆形，革质，离基三出脉；圆锥花序腋生，花小，黄绿色；浆果紫黑色。',
+    '树皮（桂皮）温中散寒；桂枝、桂叶可提取肉桂油；调味与药用两用。',
+    '原产中国华南，广东、广西、云南广泛栽培。','道地药材'),
+
+  P('P085','铁皮石斛','Dendrobium officinale','兰科','地被','乡土','药用经济','花期3—6月','🌿','#7FA85F',
+    '附生兰科植物，被誉为"九大仙草之首"，滋阴清热，野生资源受保护。',
+    '附生草本，茎细圆柱形，节明显；叶互生，长圆形，革质；花单生，黄绿色，唇瓣有斑纹；蒴果。',
+    '茎入药（铁皮枫斗），益胃生津、滋阴清热；林下仿野生栽培发展迅速。',
+    '分布于广东、广西、云南、浙江等地。','国家二级保护'),
+
+  P('P086','益智仁','Alpinia oxyphylla','姜科','地被','乡土','药用经济','花期3—5月','🌿','#7A9E58',
+    '海南、广东南部特产，果实入药，温脾止泻、益肾固精，为"四大南药"之一。',
+    '多年生草本，丛生；叶二列，披针形，边缘有锯齿；总状花序顶生，花白色带紫；蒴果球形，成熟时红色，有纵向条纹。',
+    '果实入药，温脾暖肾、固气涩精；海南道地药材。',
+    '主产海南、广东雷州半岛及广西。','道地药材'),
+
+  /* ===== 珍稀特色 / 红树/濒危植物 ===== */
+  P('P087','桫椤','Alsophila spinulosa','桫椤科','乔木','乡土','珍稀特色','全年','🌿','#4E8F55',
+    '现存唯一的木本蕨类植物，恐龙时代的孑遗植物，有"活化石"之称，国家二级保护。',
+    '树状蕨类，茎直立，高可达数米，顶端簇生大型三回羽状复叶；孢子囊群圆形，生于叶背。',
+    '国家二级保护野生植物；科研与观赏价值极高，严禁采挖。',
+    '分布于广东、广西、云南、贵州、台湾等温暖湿润沟谷。','国家二级保护'),
+
+  P('P088','猪笼草','Nepenthes mirabilis','猪笼草科','地被','乡土','珍稀特色','全年','🪴','#8FA84F',
+    '著名食虫植物，叶变态为瓶状捕虫笼，捕食小昆虫以补充氮素，常见于岭南湿地。',
+    '叶互生，叶片披针形，中脉延伸成卷须，末端形成瓶状捕虫笼；笼口有盖，笼内有消化液；花单性。',
+    '观赏与科普价值高；全草可入药，清热利尿；野生种群受威胁。',
+    '分布于广东、广西、海南低海拔湿地。','国家二级保护'),
+
+  P('P089','秋茄','Kandelia obovata','红树科','乔木','乡土','珍稀特色','花期4—8月','🌳','#407A4E',
+    '红树林主要建群种之一，胎生繁殖，幼苗在母树上萌发后掉落扎根，耐盐抗浪。',
+    '常绿灌木或小乔木；叶对生，长椭圆形，革质；聚伞花序，花白色；果实卵形，胎生，胚轴细长呈棍棒状。',
+    '红树林生态修复先锋树种；防风消浪、固碳造陆；树皮可提取单宁。',
+    '广布于中国东南沿海红树林，广东、广西、福建、海南常见。','红树植物'),
+
+  P('P090','木榄','Bruguiera gymnorhiza','红树科','乔木','乡土','珍稀特色','花期全年','🌳','#3E7449',
+    '红树林中高大树种，具明显板根与膝状呼吸根，花红色，是华南红树林的重要组成树种。',
+    '常绿乔木，基部有板状根；叶对生，椭圆形，革质；花单生，红色，花瓣有刺毛；胎生，胚轴纺锤形。',
+    '红树林湿地绿化与生态修复；木材坚重；树皮入药。',
+    '分布于广东、广西、福建、海南沿海红树林。','红树植物'),
+
+  P('P091','白骨壤','Avicennia marina','马鞭草科','乔木','乡土','珍稀特色','花期全年','🌳','#5B8560',
+    '红树林先锋树种，耐盐能力极强，根部伸出大量指状呼吸根，退潮时如"小笋"密布滩涂。',
+    '常绿灌木或小乔木；叶对生，卵形，革质，背面灰白色；聚伞花序，花小，黄色；蒴果扁卵形；有指状呼吸根。',
+    '红树林生态修复先锋；果实可食（需处理）；防风固滩。',
+    '广布于华南沿海，广东、广西、海南滩涂常见。','红树植物'),
+
+  P('P092','桐花树','Aegiceras corniculatum','紫金牛科','灌木','乡土','珍稀特色','花期全年','🌳','#4A8252',
+    '红树林常见伴生树种，花白色芳香，果实弯曲如牛角，是滩涂绿化的重要植物。',
+    '常绿灌木或小乔木；叶互生，倒卵形，革质；伞形花序，花白色，芳香；蒴果圆柱形，弯曲。',
+    '红树林湿地绿化；树皮入药；也是重要的蜜源植物。',
+    '分布于广东、广西、福建、海南沿海红树林。','红树植物'),
+
+  P('P093','红树','Rhizophora apiculata','红树科','乔木','乡土','珍稀特色','花期全年','🌳','#3C7048',
+    '红树科典型树种，具支柱根扎入泥滩，树皮富含单宁，是红树林的代表性树种。',
+    '常绿乔木，有发达的支柱根；叶对生，椭圆形，革质；聚伞花序，花小，黄绿色；胎生，胚轴长圆柱形。',
+    '红树林生态修复；树皮提取单宁（栲胶）；木材作薪炭。',
+    '分布于海南、广东雷州半岛、广西沿海。','红树植物'),
+
+  P('P094','水松','Glyptostrobus pensilis','柏科','乔木','乡土','珍稀特色','花期1—2月','🌲','#5C8050',
+    '中国特有孑遗植物，国家一级保护，杉科水松属唯一现存种，多生于珠江三角洲水乡。',
+    '落叶乔木，树干基部常膨大，有屈曲的呼吸根；叶条形，交互对生；球果倒卵形；种鳞木质。',
+    '国家一级保护野生植物；木材耐水湿，可作建筑、桥梁用材。',
+    '分布于广东珠江三角洲、福建、广西等地水边。','国家一级保护')
+];
+
+/* ---------------- 图鉴查询工具 ---------------- */
+
+// 按 id 精确查找
+function getPlantById(id) {
+  return PLANTS.find(p => p.id === id) || null;
+}
+
+// 按关键字 + 分类筛选（keyword 匹配中文名、拉丁名、科、特征、用途）
+function filterPlants(keyword, category) {
+  const kw = (keyword || '').trim().toLowerCase();
+  return PLANTS.filter(p => {
+    const catOk = !category || category === '全部'
+      ? true
+      : (category === '入侵警示' ? p.invasive : p.category === category);
+    if (!catOk) return false;
+    if (!kw) return true;
+    return [p.cn, p.lat, p.family, p.form, p.feature, p.usage, p.dist]
+      .some(field => (field || '').toLowerCase().includes(kw));
+  });
+}
+
+// 统计各分类数量（供图鉴页展示）
+function getCategoryCount(category) {
+  if (category === '全部') return PLANTS.length;
+  if (category === '入侵警示') return PLANTS.filter(p => p.invasive).length;
+  return PLANTS.filter(p => p.category === category).length;
+}
+
+/* ==================== 应用逻辑 ==================== */
+(function(){
+  'use strict';
+
+  var STORAGE_KEY = 'LINGNAN_SURVEY_HTML_V1';
+  var state = null;
+
+  // ---------- 工具 ----------
+  function $(id){return document.getElementById(id);}
+  function uid(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+  function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function genusOf(latin){return (latin||'').trim().split(/\s+/)[0]||'';}
+
+  var toastTimer=null;
+  function toast(msg){
+    var t=$('toast');t.textContent=msg;t.classList.add('show');
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1900);
+  }
+
+  // ---------- 状态持久化 ----------
+  function defaultSite(){
+    return {name:'',location:'',lat:'',lng:'',date:todayStr(),surveyor:'',plot:'',habitat:'疏林草地',habitatOther:'',light:'全日照',soil:'适中',disturbance:'无明显干扰'};
+  }
+  function emptyState(){return {version:1,site:defaultSite(),records:[],plots:[]};}
+  function initialState(){
+    var s=emptyState();
+    s.site={name:'惠州西湖绿地',location:'惠州西湖孤山岛东侧',lat:'23.1105',lng:'114.4012',date:todayStr(),surveyor:'风景园林调研小组',plot:'A-01',habitat:'滨水绿地',habitatOther:'',light:'全日照',soil:'潮湿',disturbance:'轻度干扰'};
+    s.records=[
+      mkRecord({cn:'凤凰木',latin:'Delonix regia',family:'豆科 Fabaceae',form:'乔木',native:'外来',phenology:'花期5—7月',qty:'3',role:'优势种',planting:'列植',height:'12',crown:'8',dbh:'35',vigour:'优',invasive:'否',location:'孤山岛东侧',photoType:'全株照',notes:'列植于湖岸，长势优，为群落上层优势种；从图鉴库填入。',plantId:'P002'}),
+      mkRecord({cn:'木棉花',latin:'Bombax ceiba',family:'木棉科 Bombacaceae',form:'乔木',native:'乡土',phenology:'花期2—4月',qty:'2',role:'伴生种',planting:'孤植',height:'15',crown:'9',dbh:'42',vigour:'优',invasive:'否',location:'环湖路旁',photoType:'全株照',notes:'早春先花后叶，树体高大。',plantId:'P001'}),
+      mkRecord({cn:'薇甘菊',latin:'Mikania micrantha',family:'菊科 Asteraceae',form:'藤本',native:'外来',phenology:'花期全年',qty:'1',role:'偶见种',planting:'自生',height:'0.5',crown:'2',dbh:'',vigour:'中',invasive:'是',location:'湖岸边坡',photoType:'枝叶照',notes:'⚠️ 入侵警示：攀援覆盖灌木，建议持续监测与清除。',plantId:'P073'})
+    ];
+    s.plots=[
+      mkPlot(1,1,'A-01','23.1105','114.4012','P002','凤凰木','盖度较高，乔木层优势种'),
+      mkPlot(3,5,'A-02','23.1108','114.4016','P001','木棉花','孤植，树皮纹理明显'),
+      mkPlot(6,2,'B-01','23.1112','114.4009','P073','薇甘菊','入侵种样方，需重点记录')
+    ];
+    return s;
+  }
+  function mkRecord(o){return Object.assign({id:uid(),cn:'',latin:'',family:'',form:'乔木',native:'乡土',phenology:'',qty:'1',role:'优势种',planting:'孤植',height:'',crown:'',dbh:'',vigour:'优',invasive:'否',location:'',photo:'',photoType:'全株照',notes:'',plantId:'',createdAt:Date.now()},o);}
+  function mkPlot(x,y,code,lat,lng,plantId,plantName,note){return {id:uid(),gridX:x,gridY:y,code:code,lat:lat,lng:lng,plantId:plantId||'',plantName:plantName||'',note:note||'',createdAt:Date.now()};}
+
+  function loadState(){
+    try{
+      var raw=localStorage.getItem(STORAGE_KEY);
+      if(raw){var s=JSON.parse(raw);if(s&&typeof s==='object'){s.records=s.records||[];s.plots=s.plots||[];s.site=Object.assign(defaultSite(),s.site||{});return s;}}
+    }catch(e){console.warn('读取本地数据失败',e);}
+    return initialState();
+  }
+  function saveState(){
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));updateStorageInfo();}
+    catch(e){toast('保存失败：本地存储空间可能已满（照片过多）');}
+  }
+  function updateStorageInfo(){
+    var bytes=0;try{bytes=new Blob([JSON.stringify(state)]).size;}catch(e){bytes=JSON.stringify(state).length;}
+    $('storageInfo').textContent='占用约 '+(bytes/1024).toFixed(0)+' KB · '+state.records.length+' 条名录 · '+state.plots.length+' 个样方';
+  }
+
+  // ---------- 视图切换 ----------
+  function switchView(view){
+    var tabs=document.querySelectorAll('.tab');
+    tabs.forEach(function(t){t.classList.toggle('active',t.getAttribute('data-view')===view);});
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+    $('view-'+view).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(view==='records'){renderStats();}
+  }
+
+  // ---------- 基本信息表单 ----------
+  var siteFields=['name','location','lat','lng','date','surveyor','plot','habitat','habitatOther','light','soil','disturbance'];
+  function syncHabitatOther(){
+    var el=$('site-habitatOther');if(!el)return;
+    if($('site-habitat').value==='其他')el.classList.add('show');
+    else el.classList.remove('show');
+  }
+  function fillSiteForm(){
+    siteFields.forEach(function(f){var el=$('site-'+f);if(el)el.value=state.site[f]||'';});
+    syncHabitatOther();
+  }
+  function bindSiteForm(){
+    siteFields.forEach(function(f){
+      var el=$('site-'+f);if(!el)return;
+      var handler=function(){state.site[f]=el.value;saveState();};
+      el.addEventListener('input',handler);el.addEventListener('change',handler);
+    });
+    $('site-habitat').addEventListener('change',syncHabitatOther);
+  }
+
+  // ---------- 样方网格 ----------
+  var GRID_COLS=12,GRID_ROWS=8;
+  var editingPlotId=null,selectedCell=null;
+  function plotClass(p){
+    if(p.plantId){var pl=getPlantById(p.plantId);if(pl&&pl.invasive)return 'invasive';if(pl&&pl.native==='外来')return 'exotic';}
+    var n=p.plantName||'';
+    if(/薇甘菊|飞机草|五爪金龙/.test(n))return 'invasive';
+    if(state.records.some(function(r){return r.cn===n&&r.native==='外来';}))return 'exotic';
+    return 'native';
+  }
+  function renderGrid(){
+    var grid=$('plotGrid');grid.innerHTML='';
+    var map={};state.plots.forEach(function(p){map[p.gridX+','+p.gridY]=p;});
+    for(var y=0;y<GRID_ROWS;y++){
+      for(var x=0;x<GRID_COLS;x++){
+        (function(x,y){
+          var cell=document.createElement('div');
+          cell.className='plot-cell';
+          var p=map[x+','+y];
+          if(p){
+            cell.classList.add('marked',plotClass(p));
+            var icon=p.plantId&&getPlantById(p.plantId)?getPlantById(p.plantId).emoji:'📍';
+            cell.innerHTML=icon+'<span class="cell-code">'+esc(p.code||'')+'</span>';
+            cell.title=p.code+' '+(p.plantName||'');
+          }
+          if(selectedCell&&selectedCell.x===x&&selectedCell.y===y)cell.classList.add('selected');
+          cell.addEventListener('click',function(){onCellClick(x,y);});
+          grid.appendChild(cell);
+        })(x,y);
+      }
+    }
+    $('plotCount').textContent=state.plots.length+' 个';
+  }
+  function onCellClick(x,y){
+    var existing=null;
+    state.plots.forEach(function(p){if(p.gridX===x&&p.gridY===y)existing=p;});
+    selectedCell={x:x,y:y};
+    if(existing){fillPlotForm(existing);toast('已载入样方 '+existing.code+'，可编辑');}
+    else{
+      editingPlotId=null;
+      $('plot-gridpos').value='第 '+(y+1)+' 行 · 第 '+(x+1)+' 列';
+      $('plot-code').value='';$('plot-lat').value='';$('plot-lng').value='';
+      $('plot-plant').value='';$('plot-plantname').value='';$('plot-note').value='';
+      $('plot-save').textContent='保存样方点';
+    }
+    renderGrid();
+  }
+  function fillPlotForm(p){
+    editingPlotId=p.id;selectedCell={x:p.gridX,y:p.gridY};
+    $('plot-gridpos').value='第 '+(p.gridY+1)+' 行 · 第 '+(p.gridX+1)+' 列';
+    $('plot-code').value=p.code||'';$('plot-lat').value=p.lat||'';$('plot-lng').value=p.lng||'';
+    $('plot-plant').value=p.plantId||'';$('plot-plantname').value=p.plantName||'';$('plot-note').value=p.note||'';
+    $('plot-save').textContent='更新样方点';
+  }
+  function clearPlotForm(){
+    editingPlotId=null;selectedCell=null;
+    $('plot-gridpos').value='';$('plot-code').value='';$('plot-lat').value='';$('plot-lng').value='';
+    $('plot-plant').value='';$('plot-plantname').value='';$('plot-note').value='';
+    $('plot-save').textContent='保存样方点';renderGrid();
+  }
+  function savePlot(){
+    var code=$('plot-code').value.trim();
+    if(!code){toast('请填写样方编号');return;}
+    if(!selectedCell){toast('请先在网格中点击选点');return;}
+    var pid=$('plot-plant').value;
+    var pname=$('plot-plantname').value.trim();
+    if(!pname&&pid){var pl=getPlantById(pid);if(pl)pname=pl.cn;}
+    var data={gridX:selectedCell.x,gridY:selectedCell.y,code:code,lat:$('plot-lat').value.trim(),lng:$('plot-lng').value.trim(),plantId:pid,plantName:pname,note:$('plot-note').value.trim()};
+    if(editingPlotId){
+      state.plots.forEach(function(p){if(p.id===editingPlotId)Object.assign(p,data);});
+      toast('样方已更新');
+    }else{
+      state.plots.push(mkPlot(data.gridX,data.gridY,data.code,data.lat,data.lng,data.plantId,data.plantName,data.note));
+      toast('样方点已保存');
+    }
+    saveState();clearPlotForm();renderPlotList();renderGrid();
+  }
+  function editPlot(id){var p=null;state.plots.forEach(function(x){if(x.id===id)p=x;});if(p){fillPlotForm(p);switchView('survey');renderGrid();window.scrollTo({top:0,behavior:'smooth'});}}
+  function deletePlot(id){
+    confirmModal('删除样方点','确定删除这个样方点吗？',function(){
+      state.plots=state.plots.filter(function(p){return p.id!==id;});
+      saveState();if(editingPlotId===id)clearPlotForm();renderPlotList();renderGrid();toast('样方已删除');
+    });
+  }
+  function renderPlotList(){
+    var box=$('plotList');
+    if(!state.plots.length){box.innerHTML='<div class="empty"><div class="empty-ic">📍</div><div class="empty-tx">还没有样方点，请在上方网格点击打点</div></div>';return;}
+    var html='';
+    var order=state.plots.slice().sort(function(a,b){return (a.gridY-b.gridY)||(a.gridX-b.gridX);});
+    order.forEach(function(p){
+      var pl=p.plantId?getPlantById(p.plantId):null;
+      var cls=plotClass(p);
+      var chip=cls==='invasive'?'<span class="chip chip-red">入侵</span>':cls==='exotic'?'<span class="chip chip-orange">外来</span>':'<span class="chip chip-green">乡土</span>';
+      html+='<div class="list-item"><div class="list-head"><div><div class="list-title"><span class="idx">'+(pl?pl.emoji:'📍')+'</span>'+esc(p.code)+'</div>'
+        +'<div class="list-meta">网格 '+(p.gridX+1)+','+(p.gridY+1)+' · 坐标 '+esc(p.lat||'—')+', '+esc(p.lng||'—')+'</div></div>'+chip+'</div>'
+        +'<div class="list-tags"><span class="chip chip-gray">植物：'+esc(p.plantName||'未填写')+'</span>'+(p.note?'<span class="chip chip-gray">'+esc(p.note)+'</span>':'')+'</div>'
+        +'<div class="list-actions"><button class="btn btn-ghost btn-sm" data-edit="'+p.id+'">编辑</button><button class="btn btn-danger btn-sm" data-del="'+p.id+'">删除</button></div></div>';
+    });
+    box.innerHTML=html;
+    box.querySelectorAll('[data-edit]').forEach(function(b){b.addEventListener('click',function(){editPlot(b.getAttribute('data-edit'));});});
+    box.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){deletePlot(b.getAttribute('data-del'));});});
+  }
+
+  // ---------- 图鉴 ----------
+  var atlasFiltered=[];
+  function initAtlasControls(){
+    var sel=$('atlasCategory');
+    sel.innerHTML=CATEGORIES.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('');
+    $('atlasSearch').addEventListener('input',renderAtlas);
+    sel.addEventListener('change',renderAtlas);
+  }
+  function renderAtlas(){
+    var kw=$('atlasSearch').value,cat=$('atlasCategory').value;
+    atlasFiltered=filterPlants(kw,cat);
+    $('atlasCount').textContent='显示 '+atlasFiltered.length+' / '+PLANTS.length+' 种';
+    var grid=$('atlasGrid');
+    if(!atlasFiltered.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-ic">🔎</div><div class="empty-tx">没有找到相关植物</div></div>';return;}
+    var html='';
+    atlasFiltered.forEach(function(p){
+      var nc=p.invasive?'chip-red':p.native==='外来'?'chip-orange':p.native==='栽培'?'chip-gold':'chip-green';
+      html+='<div class="plant-card" data-id="'+p.id+'"><div class="plant-cover" style="background:linear-gradient(150deg,'+p.color+'2E 0%,'+p.color+'0A 100%)">'
+        +'<span class="plant-emoji">'+p.emoji+'</span><span class="plant-native '+nc+'">'+esc(p.native)+'</span></div>'
+        +'<div class="plant-body"><div class="plant-cn">'+esc(p.cn)+'</div><div class="plant-lat">'+esc(p.lat)+'</div>'
+        +'<div class="plant-tags"><span class="chip chip-gray">'+esc(p.category)+'</span><span class="chip chip-gray">'+esc(p.form)+'</span>'
+        +(p.invasive?'<span class="chip chip-red">⚠️入侵</span>':'')+'</div></div></div>';
+    });
+    grid.innerHTML=html;
+    grid.querySelectorAll('.plant-card').forEach(function(c){c.addEventListener('click',function(){openPlantDetail(c.getAttribute('data-id'));});});
+  }
+
+  // ---------- 拉丁学名检索（新增） ----------
+  // 规范化学名：属名首字母大写、种加词小写，斜体展示
+  function formatLatin(lat){
+    var words=String(lat||'').trim().split(/\s+/).filter(Boolean);
+    if(!words.length)return '';
+    var norm=words.map(function(w,i){
+      return i===0 ? w.charAt(0).toUpperCase()+w.slice(1).toLowerCase() : w.toLowerCase();
+    }).join(' ');
+    return '<i>'+esc(norm)+'</i>';
+  }
+  // 检索：大小写不敏感 / 属名 / 种加词 / 中文名反查，按相关度排序
+  function searchLatin(q){
+    var raw=String(q||'').trim();
+    if(!raw)return [];
+    var kw=raw.toLowerCase();
+    var scored=[];
+    PLANTS.forEach(function(p){
+      var lat=(p.lat||'').toLowerCase();
+      var cn=p.cn||'';
+      var genus=lat.split(/\s+/)[0]||'';
+      var score=0;
+      if(cn===raw)score=100;                       // 中文名精确
+      else if(cn.indexOf(raw)>=0)score=90;         // 中文名包含
+      else if(lat===kw)score=80;                   // 拉丁名精确
+      else if(genus===kw)score=70;                 // 属名精确（列出该属全部种）
+      else if(genus.indexOf(kw)===0)score=60;      // 属名前缀
+      else if(lat.indexOf(kw)>=0)score=50;         // 拉丁名包含（含种加词命中）
+      if(score>0)scored.push({p:p,score:score});
+    });
+    scored.sort(function(a,b){return b.score-a.score||a.p.cn.localeCompare(b.p.cn,'zh');});
+    return scored.map(function(x){return x.p;});
+  }
+  function renderLatinResults(){
+    var q=$('latinSearch').value;
+    var box=$('latinResults');
+    var kw=String(q||'').trim();
+    if(!kw){
+      $('latinCount').textContent='—';
+      box.innerHTML='<div class="empty"><div class="empty-ic">🔤</div><div class="empty-tx">输入拉丁名开始检索，支持大小写不敏感、属名 / 种加词模糊匹配与中文名反查</div></div>';
+      return;
+    }
+    var list=searchLatin(q);
+    $('latinCount').textContent='命中 '+list.length+' 种';
+    if(!list.length){
+      box.innerHTML='<div class="empty"><div class="empty-ic">🌿</div><div class="empty-tx">未找到与「'+esc(kw)+'」匹配的植物<br>试试输入属名（如 Delonix）、种加词（如 regia）或中文名</div></div>';
+      return;
+    }
+    var html='';
+    list.forEach(function(p){
+      var nc=p.invasive?'chip-red':p.native==='外来'?'chip-orange':p.native==='栽培'?'chip-gold':'chip-green';
+      html+='<div class="latin-item" data-id="'+p.id+'">'
+        +'<div class="latin-item-hd"><span class="latin-cn">'+esc(p.cn)+'</span><span class="chip '+nc+'">'+esc(p.native)+'</span></div>'
+        +'<div class="latin-sci">'+formatLatin(p.lat)+'</div>'
+        +'<div class="latin-meta"><span class="chip chip-gray">'+esc(p.family)+'</span>'
+        +'<span class="chip chip-gray">属 '+esc(genusOf(p.lat))+'</span>'
+        +'<span class="chip chip-gray">'+esc(p.form)+'</span>'
+        +'<span class="chip chip-gray">'+esc(p.category)+'</span>'
+        +(p.invasive?'<span class="chip chip-red">⚠️入侵</span>':'')+'</div>'
+        +'<div class="latin-feature">'+esc(p.feature||'—')+'</div>'
+        +'<div class="latin-act">点击填入名录 →</div></div>';
+    });
+    box.innerHTML=html;
+    box.querySelectorAll('.latin-item').forEach(function(el){
+      el.addEventListener('click',function(){
+        var p=getPlantById(el.getAttribute('data-id'));
+        if(!p)return;
+        fillRecordFromPlant(p);
+        switchView('records');
+        window.scrollTo({top:0,behavior:'smooth'});
+      });
+    });
+  }
+  function switchAtlasPanel(panel){
+    document.querySelectorAll('.atlas-switch-btn').forEach(function(b){
+      b.classList.toggle('active',b.getAttribute('data-atl')===panel);
+    });
+    $('atlPanel-catalog').classList.toggle('active',panel==='catalog');
+    $('atlPanel-latin').classList.toggle('active',panel==='latin');
+    if(panel==='latin')renderLatinResults();
+  }
+  function initLatinControls(){
+    document.querySelectorAll('.atlas-switch-btn').forEach(function(b){
+      b.addEventListener('click',function(){switchAtlasPanel(b.getAttribute('data-atl'));});
+    });
+    $('latinSearch').addEventListener('input',renderLatinResults);
+    document.querySelectorAll('.latin-quick-chip').forEach(function(chip){
+      chip.addEventListener('click',function(){
+        $('latinSearch').value=chip.getAttribute('data-q');
+        renderLatinResults();
+      });
+    });
+  }
+  function openPlantDetail(id){
+    var p=getPlantById(id);if(!p)return;
+    var nc=p.invasive?'chip-red':p.native==='外来'?'chip-orange':p.native==='栽培'?'chip-gold':'chip-green';
+    var body='<div class="detail-cover" style="background:linear-gradient(150deg,'+p.color+'38 0%,'+p.color+'0C 100%)">'
+      +'<div class="detail-emoji">'+p.emoji+'</div><div class="detail-cn">'+esc(p.cn)+'</div><div class="detail-lat">'+esc(p.lat)+'</div>'
+      +'<div class="detail-tags"><span class="chip '+nc+'">'+esc(p.native)+'</span><span class="chip chip-gray">'+esc(p.category)+'</span>'
+      +(p.invasive?'<span class="chip chip-red">⚠️ 入侵警示</span>':'')+'</div></div>'
+      +kv('中文名',p.cn)+kv('拉丁学名',p.lat)+kv('科',p.family)+kv('属',genusOf(p.lat))
+      +kv('生活型',p.form)+kv('乡土属性',p.native)+kv('物候',p.phenology||'—')
+      +kv('保护级别',p.level||'无特别标注')+kv('识别特征',p.feature)+kv('用途',p.usage)+kv('分布',p.dist);
+    var foot='<button class="btn btn-ghost" data-act="plot">关联到样方</button><button class="btn btn-primary" data-act="record">填入名录</button>';
+    openModal('植物详情',body,foot,function(act){
+      closeModal();
+      if(act==='record'){fillRecordFromPlant(p);switchView('records');window.scrollTo({top:0,behavior:'smooth'});}
+      if(act==='plot'){$('plot-plant').value=p.id;$('plot-plantname').value=p.cn;switchView('survey');selectedCell=selectedCell||{x:0,y:0};renderGrid();toast('已关联 '+p.cn+'，请填写样方信息');}
+    });
+  }
+  function kv(k,v){return '<div class="kv-row"><div class="kv-k">'+esc(k)+'</div><div class="kv-v">'+esc(v||'—')+'</div></div>';}
+
+  // ---------- 名录录入 ----------
+  var editingRecId=null,currentPhoto='';
+  var recFields=['cn','latin','family','form','native','phenology','qty','role','planting','height','crown','dbh','vigour','invasive','location','photoType','notes'];
+  var recDefaults={qty:'1',form:'乔木',native:'乡土',role:'优势种',planting:'孤植',vigour:'优',invasive:'否',photoType:'全株照'};
+  function fillRecordForm(r){
+    editingRecId=r.id;
+    $('rec-cn').value=r.cn||'';$('rec-latin').value=r.latin||'';$('rec-family').value=r.family||'';
+    $('rec-form').value=r.form||'乔木';$('rec-native').value=r.native||'乡土';$('rec-phenology').value=r.phenology||'';
+    $('rec-qty').value=r.qty||'1';$('rec-location').value=r.location||'';$('rec-notes').value=r.notes||'';
+    $('rec-role').value=r.role||'优势种';$('rec-planting').value=r.planting||'孤植';
+    $('rec-height').value=r.height||'';$('rec-crown').value=r.crown||'';$('rec-dbh').value=r.dbh||'';
+    $('rec-vigour').value=r.vigour||'优';$('rec-invasive').value=r.invasive||'否';$('rec-photoType').value=r.photoType||'全株照';
+    currentPhoto=r.photo||'';renderPhotoPreview();
+    $('rec-save').textContent='更新记录';
+  }
+  function clearRecordForm(){
+    editingRecId=null;currentPhoto='';pendingPlantId='';
+    recFields.forEach(function(f){var el=$('rec-'+f);if(el)el.value=recDefaults[f]||'';});
+    $('rec-photo').value='';renderPhotoPreview();$('rec-save').textContent='添加到名录';
+  }
+  function renderPhotoPreview(){
+    $('photoPreview').innerHTML=currentPhoto?'<img class="photo-thumb" src="'+currentPhoto+'" alt="照片预览" title="点击放大">':'';
+    var img=$('photoPreview').querySelector('img');
+    if(img)img.addEventListener('click',function(){openModal('照片预览','<img src="'+currentPhoto+'" style="width:100%;border-radius:12px">','',null);});
+  }
+  function saveRecord(){
+    var cn=$('rec-cn').value.trim();
+    if(!cn){toast('请至少填写植物中文名');return;}
+    var data={cn:cn,latin:$('rec-latin').value.trim(),family:$('rec-family').value.trim(),form:$('rec-form').value,
+      native:$('rec-native').value,phenology:$('rec-phenology').value.trim(),qty:$('rec-qty').value||'1',
+      role:$('rec-role').value,planting:$('rec-planting').value,
+      height:$('rec-height').value.trim(),crown:$('rec-crown').value.trim(),dbh:$('rec-dbh').value.trim(),
+      vigour:$('rec-vigour').value,invasive:$('rec-invasive').value,
+      location:$('rec-location').value.trim(),photoType:$('rec-photoType').value,
+      notes:$('rec-notes').value.trim(),photo:currentPhoto,plantId:''};
+    if(editingRecId){
+      state.records.forEach(function(r){if(r.id===editingRecId){var oldPlantId=r.plantId;Object.assign(r,data);r.plantId=oldPlantId;}});
+      toast('记录已更新');
+    }else{
+      var rec=mkRecord(data);
+      if(pendingPlantId)rec.plantId=pendingPlantId;
+      state.records.push(rec);toast('已加入调研名录');
+    }
+    pendingPlantId='';
+    saveState();clearRecordForm();renderRecordList();renderStats();
+  }
+  function editRecord(id){var r=null;state.records.forEach(function(x){if(x.id===id)r=x;});if(r){fillRecordForm(r);window.scrollTo({top:0,behavior:'smooth'});}}
+  function deleteRecord(id){
+    confirmModal('删除记录','确定删除这条植物记录吗？',function(){
+      state.records=state.records.filter(function(r){return r.id!==id;});
+      saveState();if(editingRecId===id)clearRecordForm();renderRecordList();renderStats();toast('记录已删除');
+    });
+  }
+  function fillRecordFromPlant(p){
+    clearRecordForm();
+    $('rec-cn').value=p.cn;$('rec-latin').value=p.lat;$('rec-family').value=p.family;
+    $('rec-form').value=['乔木','灌木','地被','藤本','水生'].indexOf(p.form)>=0?p.form:'乔木';
+    $('rec-native').value=['乡土','外来','栽培'].indexOf(p.native)>=0?p.native:'不确定';
+    $('rec-phenology').value=p.phenology||'';
+    $('rec-notes').value=p.feature||'';
+    pendingPlantId=p.id;
+    toast('已填入「'+p.cn+'」的资料');
+  }
+  var pendingPlantId='';
+  function renderRecordList(){
+    var box=$('recordList');$('recCount').textContent=state.records.length+' 条';
+    if(!state.records.length){box.innerHTML='<div class="empty"><div class="empty-ic">📒</div><div class="empty-tx">名录为空，请在上方录入或从图鉴选择</div></div>';return;}
+    var html='';
+    state.records.forEach(function(r,i){
+      var pl=r.plantId?getPlantById(r.plantId):null;
+      var cat=pl?pl.category:'未分类';
+      var nc=r.native==='乡土'?'chip-green':r.native==='外来'?'chip-orange':r.native==='栽培'?'chip-gold':'chip-gray';
+      html+='<div class="list-item"><div class="list-head"><div><div class="list-title"><span class="idx">'+(i+1)+'</span>'+esc(r.cn)+'</div>'
+        +'<div class="list-meta italic">'+esc(r.latin||'—')+'</div></div><span class="chip '+nc+'">'+esc(r.native)+'</span></div>'
+        +'<div class="list-tags"><span class="chip chip-gray">'+esc(r.family||'科属未填')+'</span><span class="chip chip-gray">'+esc(r.form)+'</span>'
+        +'<span class="chip chip-gray">'+esc(cat)+'</span><span class="chip chip-gray">'+esc(r.phenology||'物候未填')+'</span>'
+        +'<span class="chip chip-gray">数量 '+esc(r.qty)+'</span>'
+        +'<span class="chip chip-gold">'+esc(r.role||'优势种')+'</span><span class="chip chip-gray">'+esc(r.planting||'孤植')+'</span>'
+        +'<span class="chip chip-gray">长势 '+esc(r.vigour||'优')+'</span>'
+        +((r.height||r.crown||r.dbh)?'<span class="chip chip-gray">高'+esc(r.height||'—')+'m · 冠'+esc(r.crown||'—')+'m · 径'+esc(r.dbh||'—')+'cm</span>':'')
+        +(r.invasive==='是'?'<span class="chip chip-red">⚠️ 入侵</span>':r.invasive==='疑似'?'<span class="chip chip-orange">疑似入侵</span>':'')
+        +(r.location?'<span class="chip chip-gray">📍'+esc(r.location)+'</span>':'')+'</div>'
+        +(r.photo?'<img class="photo-thumb" src="'+r.photo+'" data-photo="'+r.id+'" alt="现场照片 · '+esc(r.photoType||'全株照')+'" title="'+esc(r.photoType||'全株照')+'">':'')
+        +(r.notes?'<div class="input-hint" style="margin-top:8px">📝 '+esc(r.notes)+'</div>':'')
+        +'<div class="list-actions"><button class="btn btn-ghost btn-sm" data-edit="'+r.id+'">编辑</button><button class="btn btn-danger btn-sm" data-del="'+r.id+'">删除</button></div></div>';
+    });
+    box.innerHTML=html;
+    box.querySelectorAll('[data-edit]').forEach(function(b){b.addEventListener('click',function(){editRecord(b.getAttribute('data-edit'));});});
+    box.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){deleteRecord(b.getAttribute('data-del'));});});
+    box.querySelectorAll('[data-photo]').forEach(function(img){img.addEventListener('click',function(){
+      var r=null;state.records.forEach(function(x){if(x.id===img.getAttribute('data-photo'))r=x;});
+      if(r)openModal('现场照片 · '+r.cn,'<img src="'+r.photo+'" style="width:100%;border-radius:12px">','',null);
+    });});
+  }
+
+  // ---------- 统计概览 ----------
+  function layerOf(form){if(form==='乔木')return '乔木层';if(form==='灌木'||form==='藤本')return '灌木层';return '草本层';}
+  function countBy(arr,fn){var m={};arr.forEach(function(x){var k=fn(x)||'未分类';m[k]=(m[k]||0)+1;});return m;}
+  function chartHtml(map,colors,max){
+    var keys=Object.keys(map).sort(function(a,b){return map[b]-map[a];});
+    var mx=max||Math.max.apply(null,keys.map(function(k){return map[k];}).concat([1]));
+    return keys.map(function(k){
+      var w=Math.round(map[k]/mx*100);
+      return '<div class="chart-row"><span class="chart-label">'+esc(k)+'</span><div class="chart-track"><div class="chart-fill '+(colors||'')+'" style="width:'+w+'%"></div></div><span class="chart-val">'+map[k]+'</span></div>';
+    }).join('');
+  }
+  function renderStats(){
+    var recs=state.records;
+    var species={};recs.forEach(function(r){species[r.cn]=1;});
+    var speciesCount=Object.keys(species).length;
+    var invasive=recs.filter(function(r){return r.invasive==='是';}).length;
+    var exotic=recs.filter(function(r){return r.native==='外来'||r.native==='栽培';}).length;
+
+    $('statGrid').innerHTML=
+      statBox(state.plots.length,'样方总数','')+statBox(speciesCount,'物种总数','accent')
+      +statBox(PLANTS.length,'图鉴收录','gold')+statBox(invasive,'入侵种','danger');
+
+    var catMap=countBy(recs,function(r){var p=r.plantId?getPlantById(r.plantId):null;return p?p.category:'未分类';});
+    var formMap=countBy(recs,function(r){return r.form;});
+    var nativeMap=countBy(recs,function(r){return r.native;});
+    var layerMap=countBy(recs,function(r){return layerOf(r.form);});
+    var roleMap=countBy(recs,function(r){return r.role||'未填';});
+    var plantingMap=countBy(recs,function(r){return r.planting||'未填';});
+    var vigourMap=countBy(recs,function(r){return r.vigour||'未填';});
+    var invMap=countBy(recs,function(r){return r.invasive||'未填';});
+    function avg(key){var a=recs.map(function(r){return parseFloat(r[key]);}).filter(function(n){return !isNaN(n);});return a.length?(a.reduce(function(x,y){return x+y;},0)/a.length).toFixed(2):'—';}
+    var measure='<div class="chart-block"><h4>形态测量均值</h4>'
+      +'<div class="chart-row"><span class="chart-label">平均株高</span><span class="chart-val">'+avg('height')+' m</span></div>'
+      +'<div class="chart-row"><span class="chart-label">平均冠幅</span><span class="chart-val">'+avg('crown')+' m</span></div>'
+      +'<div class="chart-row"><span class="chart-label">平均胸径</span><span class="chart-val">'+avg('dbh')+' cm</span></div></div>';
+
+    $('chartArea').innerHTML=
+      '<div class="chart-block"><h4>按植物分类</h4>'+chartHtml(catMap,'')+'</div>'
+      +'<div class="chart-block"><h4>按生活型</h4>'+chartHtml(formMap,'orange')+'</div>'
+      +'<div class="chart-block"><h4>乡土 / 外来</h4>'+chartHtml(nativeMap,'gold')+'</div>'
+      +'<div class="chart-block"><h4>群落分层（乔/灌/草）</h4>'+chartHtml(layerMap,'')+'</div>'
+      +'<div class="chart-block"><h4>群落角色</h4>'+chartHtml(roleMap,'gold')+'</div>'
+      +'<div class="chart-block"><h4>种植方式</h4>'+chartHtml(plantingMap,'orange')+'</div>'
+      +'<div class="chart-block"><h4>长势</h4>'+chartHtml(vigourMap,'')+'</div>'
+      +'<div class="chart-block"><h4>是否入侵</h4>'+chartHtml(invMap,'red')+'</div>'
+      +measure;
+  }
+  function statBox(n,label,cls){return '<div class="stat-box"><div class="stat-num '+(cls||'')+'">'+n+'</div><div class="stat-label">'+label+'</div></div>';}
+
+  // ---------- 导出 ----------
+  function csvCell(v){var s=String(v==null?'':v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+  function download(filename,content,mime){
+    var blob=new Blob([content],{type:mime});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();
+    document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},500);
+  }
+  function exportCsv(){
+    var s=state.site,lines=[];
+    lines.push(['【调研基本信息】']);
+    var habitatText=s.habitat==='其他'?(s.habitatOther||'其他'):s.habitat;
+    [['地块名称',s.name],['地点描述',s.location],['纬度',s.lat],['经度',s.lng],['调研日期',s.date],['调研人',s.surveyor],['调查区编号',s.plot],['生境类型',habitatText],['光照',s.light],['土壤湿度',s.soil],['人为干扰',s.disturbance]].forEach(function(kv){lines.push([kv[0],kv[1]].map(csvCell).join(','));});
+    lines.push('');
+    lines.push(['【植物名录】']);
+    var recHeader=['中文名','拉丁学名','科属','属','生活型','乡土性','物候','数量','群落角色','种植方式','株高(m)','冠幅(m)','胸径(cm)','长势','是否入侵','发现地点','照片类型','备注'];
+    lines.push(recHeader.map(csvCell).join(','));
+    state.records.forEach(function(r){
+      lines.push([r.cn,r.latin,r.family,genusOf(r.latin),r.form,r.native,r.phenology,r.qty,
+        r.role||'',r.planting||'',r.height||'',r.crown||'',r.dbh||'',r.vigour||'',r.invasive||'',
+        r.location,r.photoType||'',r.notes].map(csvCell).join(','));
+    });
+    lines.push('');
+    lines.push(['【样方点】']);
+    lines.push(['样方编号','纬度','经度','网格X','网格Y','植物名称','拉丁学名','科属','乡土性','备注'].map(csvCell).join(','));
+    state.plots.forEach(function(p){
+      var pl=p.plantId?getPlantById(p.plantId):null;
+      lines.push([p.code,p.lat,p.lng,p.gridX+1,p.gridY+1,p.plantName,pl?pl.lat:'',pl?pl.family:'',pl?pl.native:'',p.note].map(csvCell).join(','));
+    });
+    var content='\uFEFF'+lines.join('\r\n');
+    var name=(s.name||'调研').replace(/[\\/:*?"<>|]/g,'_')+'_'+s.date+'_植物名录.csv';
+    download(name,content,'text/csv;charset=utf-8;');toast('CSV 已导出');
+  }
+  function exportGeojson(){
+    var features=[];
+    state.plots.forEach(function(p){
+      var lng=parseFloat(p.lng),lat=parseFloat(p.lat);
+      if(isNaN(lng)||isNaN(lat)){lng=0;lat=0;}
+      var pl=p.plantId?getPlantById(p.plantId):null;
+      features.push({
+        type:'Feature',
+        geometry:{type:'Point',coordinates:[lng,lat]},
+        properties:{
+          样方编号:p.code||'',网格行:p.gridY+1,网格列:p.gridX+1,
+          中文名:pl?pl.cn:(p.plantName||''),拉丁学名:pl?pl.lat:'',科属:pl?pl.family:'',属:pl?genusOf(pl.lat):'',
+          生活型:pl?pl.form:'',乡土属性:pl?pl.native:'',物候:pl?pl.phenology:'',保护级别:pl?pl.level:'',
+          入侵标记:pl?pl.invasive:false,备注:p.note||'',坐标已填写:!(isNaN(parseFloat(p.lng))||isNaN(parseFloat(p.lat)))
+        }
+      });
+    });
+    var fc={type:'FeatureCollection',name:'岭南植物调研样方点',features:features};
+    var name=(state.site.name||'调研').replace(/[\\/:*?"<>|]/g,'_')+'_样方.geojson';
+    download(name,JSON.stringify(fc,null,2),'application/geo+json;charset=utf-8;');
+    toast('GeoJSON 已导出（'+features.length+' 个点）');
+  }
+  function safeFileName(s){return String(s||'').replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,'');}
+  function recordPlotCode(r){
+    var i,p;
+    for(i=0;i<state.plots.length;i++){p=state.plots[i];if(r.plantId&&p.plantId===r.plantId&&p.code)return p.code;}
+    for(i=0;i<state.plots.length;i++){p=state.plots[i];if(p.plantName&&p.plantName===r.cn&&p.code)return p.code;}
+    return state.site.plot||'未编号';
+  }
+  function downloadAllPhotos(){
+    var withPhoto=state.records.filter(function(r){return !!r.photo;});
+    if(!withPhoto.length){toast('名录中还没有照片可下载');return;}
+    var i=0;
+    function next(){
+      if(i>=withPhoto.length)return;
+      var r=withPhoto[i++];
+      var name=safeFileName(recordPlotCode(r))+'_'+safeFileName(r.cn)+'_'+safeFileName(r.photoType||'全株照')+'.jpg';
+      var a=document.createElement('a');
+      a.href=r.photo;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(next,300);
+    }
+    next();
+    toast('开始下载 '+withPhoto.length+' 张照片');
+  }
+
+  // ---------- 模态框 ----------
+  function openModal(title,bodyHtml,footHtml,onAct){
+    $('modalTitle').textContent=title;$('modalBody').innerHTML=bodyHtml;
+    var foot=$('modalFoot');foot.innerHTML=footHtml||'';foot.style.display=footHtml?'flex':'none';
+    if(onAct){foot.querySelectorAll('[data-act]').forEach(function(b){b.addEventListener('click',function(){onAct(b.getAttribute('data-act'));});});}
+    $('modalMask').classList.add('show');
+  }
+  function closeModal(){$('modalMask').classList.remove('show');}
+  function confirmModal(title,msg,onOk){
+    openModal(title,'<p style="font-size:14px;color:var(--ink-2)">'+esc(msg)+'</p>',
+      '<button class="btn btn-plain" data-act="cancel">取消</button><button class="btn btn-danger" data-act="ok">确定</button>',
+      function(a){closeModal();if(a==='ok')onOk();});
+  }
+
+  // ---------- 照片处理 ----------
+  function handlePhoto(file){
+    if(!file)return;
+    if(!/^image\//.test(file.type)){toast('请选择图片文件');return;}
+    var reader=new FileReader();
+    reader.onload=function(e){
+      var img=new Image();
+      img.onload=function(){
+        var maxSide=720,w=img.width,h=img.height;
+        var scale=Math.min(1,maxSide/Math.max(w,h));
+        w=Math.round(w*scale);h=Math.round(h*scale);
+        var canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        currentPhoto=canvas.toDataURL('image/jpeg',0.62);
+        renderPhotoPreview();toast('照片已添加（已压缩）');
+      };
+      img.onerror=function(){currentPhoto=e.target.result;renderPhotoPreview();toast('照片已添加');};
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ---------- 初始化 ----------
+  function init(){
+    state=loadState();
+    fillSiteForm();bindSiteForm();
+    initAtlasControls();renderAtlas();initLatinControls();
+    var opts='<option value="">— 不关联 —</option>'+PLANTS.map(function(p){return '<option value="'+p.id+'">'+esc(p.cn)+'</option>';}).join('');
+    $('plot-plant').innerHTML=opts;
+    renderGrid();renderPlotList();renderRecordList();renderStats();updateStorageInfo();
+
+    document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){switchView(t.getAttribute('data-view'));});});
+    $('modalClose').addEventListener('click',closeModal);
+    $('modalMask').addEventListener('click',function(e){if(e.target===$('modalMask'))closeModal();});
+
+    $('plot-save').addEventListener('click',savePlot);
+    $('plot-cancel').addEventListener('click',clearPlotForm);
+    $('rec-save').addEventListener('click',saveRecord);
+    $('rec-cancel').addEventListener('click',clearRecordForm);
+    $('rec-clear').addEventListener('click',function(){clearRecordForm();toast('表单已清空');});
+    $('rec-photo').addEventListener('change',function(e){handlePhoto(e.target.files[0]);});
+    $('fromAtlasBtn').addEventListener('click',function(){switchView('atlas');toast('点击植物卡片，选择「填入名录」');});
+    $('exportCsv').addEventListener('click',exportCsv);
+    $('exportGeojson').addEventListener('click',exportGeojson);
+    $('downloadPhotos').addEventListener('click',downloadAllPhotos);
+    $('clearData').addEventListener('click',function(){
+      confirmModal('清空全部数据','将删除全部本机记录（名录、样方、基本信息），且不可恢复。确定继续吗？',function(){
+        state=emptyState();saveState();fillSiteForm();clearPlotForm();clearRecordForm();
+        renderPlotList();renderRecordList();renderStats();renderGrid();toast('全部数据已清空');
+      });
+    });
+    $('restoreInit').addEventListener('click',function(){
+      confirmModal('恢复初始数据','将载入内置示例名录与示例样方，覆盖当前数据。确定继续吗？',function(){
+        state=initialState();saveState();fillSiteForm();clearPlotForm();clearRecordForm();
+        renderPlotList();renderRecordList();renderStats();renderGrid();renderAtlas();toast('已恢复初始示例数据');
+      });
+    });
+  }
+
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+  else init();
+})();
+</script>
+</body>
+</html>
